@@ -1,0 +1,40 @@
+﻿@namespace DbManagerPro.Presentation.Components.Workspace
+
+@using BlazorMonaco
+@using BlazorMonaco.Editor
+
+<div style="width: 100%; height: 100%; display: block; overflow: hidden;">
+   <!-- PANEL HEADER -->
+   <div class="panel-header d-flex flex-row align-center" style="height: 32px; min-height: 32px; box-sizing: border-box; overflow: hidden; white-space: nowrap;">
+      <MudIcon Icon="@Icons.Material.Filled.Code" Class="mr-2" Size="Size.Small" />
+      <span class="panel-header-title mr-4" style="font-weight: 600;">@Loc["SqlEditor"]</span>
+      <MudSpacer />
+      <span class="mud-text-secondary" style="font-size: 0.75rem;">@Loc["TSqlScript"]</span>
+   </div>
+
+   <!-- EDITOR CONTAINER -->
+   <div style="height: calc(100% - 32px); width: 100%; position: relative; background-color: var(--mud-palette-surface); display: block;">
+      <!-- MONACO WRAPPER -->
+      <div style="position: absolute; top: 0; bottom: 0; left: 0; right: 0;">
+         <StandaloneCodeEditor @ref="_editor" Id="sql-editor"
+                               ConstructionOptions="EditorConstructionOptions"
+                               OnDidInit="OnEditorInitAsync"
+                               OnDidChangeModelContent="OnEditorContentChanged" />
+      </div>
+
+      <!-- DROP OVERLAY -->
+      @if (!string.IsNullOrEmpty(DraggedTableName))
+      {
+         <div style="position: absolute; top: 0; bottom: 0; left: 0; right: 0; background-color: rgba(var(--mud-palette-primary-rgb), 0.15); z-index: 9999; display: flex; align-items: center; justify-content: center; border: 2px dashed var(--mud-palette-primary); cursor: copy;"
+              @ondrop="HandleDropAsync"
+              @ondragover:preventDefault="true"
+              @ondragenter:preventDefault="true"
+              @onpointerup="HandleDropAsync"
+              @onpointerup:stopPropagation="true">
+            <span style="color: var(--mud-palette-primary); font-weight: 600; font-size: 1.25rem; pointer-events: none; user-select: none;">
+               @Loc["DropTableHere"]
+            </span>
+         </div>
+      }
+   </div>
+</div>

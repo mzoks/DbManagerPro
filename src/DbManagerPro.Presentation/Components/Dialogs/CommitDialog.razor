@@ -1,0 +1,64 @@
+﻿@namespace DbManagerPro.Presentation.Components.Dialogs
+
+@using MudBlazor
+
+<MudDialog>
+   <DialogContent>
+      <MudText Typo="Typo.body2" Class="mb-3">
+         @Loc["Found"] <b>@TotalEditedCount</b> @Loc["UnsavedChangesInGrid"]
+         @Loc["SelectTableToMapKeys"]
+      </MudText>
+
+      <MudSelect T="string"
+                 Label="@Loc["TargetTable"].Value"
+                 Value="@_selectedTable"
+                 ValueChanged="OnTableSelected"
+                 Class="mb-3"
+                 Variant="Variant.Outlined">
+         <MudSelectItem T="string" Value="@(string.Empty)">@Loc["SelectATable"].Value</MudSelectItem>
+         @foreach (var table in EffectiveTables)
+         {
+            <MudSelectItem T="string" Value="@table.FullName">@table.FullName</MudSelectItem>
+         }
+      </MudSelect>
+
+      @if (_isLoadingPreview)
+      {
+         <MudProgressLinear Indeterminate="true" Class="mb-3" />
+      }
+      else if (!string.IsNullOrWhiteSpace(_generatedSql))
+      {
+         <MudTextField Value="@_generatedSql"
+                       Label="@Loc["SqlPreviewDapper"].Value"
+                       Lines="8"
+                       ReadOnly="true"
+                       Variant="Variant.Outlined"
+                       Class="mb-3"
+                       FontFamily="monospace"
+                       Style="background-color: var(--mud-palette-background-grey);" />
+      }
+
+      @if (!string.IsNullOrWhiteSpace(_warningMessage))
+      {
+         <MudAlert Severity="Severity.Warning">@_warningMessage</MudAlert>
+      }
+   </DialogContent>
+
+   <DialogActions>
+      <MudButton OnClick="Cancel">@Loc["Cancel"]</MudButton>
+      <MudButton Color="Color.Success"
+                 Variant="Variant.Filled"
+                 OnClick="CommitAsync"
+                 Disabled="@(string.IsNullOrWhiteSpace(_generatedSql) || _isCommitting)">
+         @if (_isCommitting)
+         {
+            <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
+            <span>@Loc["Saving"]</span>
+         }
+         else
+         {
+            <span>@Loc["Commit"]</span>
+         }
+      </MudButton>
+   </DialogActions>
+</MudDialog>

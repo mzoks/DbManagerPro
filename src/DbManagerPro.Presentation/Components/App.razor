@@ -1,0 +1,21 @@
+﻿@using System.Globalization
+@using System.Threading
+@using DbManagerPro.Application.Interfaces
+
+@inject IUserPreferencesService PreferencesService
+
+<Routes />
+
+@code {
+   protected override void OnInitialized()
+   {
+      // Safely reading from memory because it's a Singleton and already loaded in MainWindow!
+      string lang = PreferencesService.Current.Language ?? "en";
+
+      var cultureInfo = new CultureInfo(lang);
+      CultureInfo.DefaultThreadCurrentCulture = cultureInfo;
+      CultureInfo.DefaultThreadCurrentUICulture = cultureInfo;
+      Thread.CurrentThread.CurrentCulture = cultureInfo;
+      Thread.CurrentThread.CurrentUICulture = cultureInfo;
+   }
+}

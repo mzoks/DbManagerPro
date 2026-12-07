@@ -1,0 +1,8 @@
+<Project>
+  <PropertyGroup>
+    <!-- Uključuje generisanje XML dokumentacije za sve 4 projekta -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Isključuje dosadna upozorenja ako negdje fali komentar -->
+    <NoWarn>$(NoWarn);1591</NoWarn>
+  </PropertyGroup>
+</Project>

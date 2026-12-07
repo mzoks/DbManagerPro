@@ -1,0 +1,277 @@
+﻿@namespace DbManagerPro.Presentation.Components.Workspace
+
+@using DbManagerPro.Domain.Entities
+@using DbManagerPro.Presentation.Resources
+@using Microsoft.Extensions.Localization
+@using MudBlazor
+
+@inject IStringLocalizer<AppResources> Loc
+
+<div class="results-container @(_isFullscreen ? "results-fullscreen" : "")">
+
+   <!-- GLASS PANE FOR SMOOTH COLUMN RESIZING -->
+   @if (_resizingColumn != null)
+   {
+      <div class="resizing-glass-pane"
+           @onpointermove="HandlePointerMove"
+           @onpointerup="HandlePointerUp"
+           @onpointerleave="HandlePointerUp"></div>
+   }
+
+   <!-- TABLE HEADER / TOOLBAR -->
+   <div class="results-header d-flex align-center px-3 py-1 mud-elevation-1">
+      @if (Result == null)
+      {
+         <MudIcon Icon="@Icons.Material.Filled.TableRows" Class="mr-2" Size="Size.Small" />
+         <MudText Typo="Typo.subtitle2" Color="Color.Default">@Loc["NoResults"]</MudText>
+      }
+      else if (!string.IsNullOrEmpty(Result.ErrorMessage))
+      {
+         <MudIcon Icon="@Icons.Material.Filled.Error" Color="Color.Error" Class="mr-2" Size="Size.Small" />
+         <MudText Typo="Typo.subtitle2" Color="Color.Error">@Loc["ExecutionError"]</MudText>
+      }
+      else
+      {
+         <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Color="Color.Success" Class="mr-2" Size="Size.Small" />
+         <MudText Typo="Typo.subtitle2">
+            @Loc["Returned"] <b>@Result.Rows.Count</b> @Loc["RowsCount"] (@Loc["Time"]: @Result.ExecutionTime.TotalMilliseconds ms)
+         </MudText>
+      }
+
+      <MudSpacer />
+
+      <!-- Fullscreen Toggle Button -->
+      @if (Result != null && string.IsNullOrEmpty(Result.ErrorMessage))
+      {
+         <MudIconButton Icon="@(_isFullscreen ? Icons.Material.Filled.FullscreenExit : Icons.Material.Filled.Fullscreen)"
+                        Size="Size.Small"
+                        Color="Color.Default"
+                        OnClick="ToggleFullscreen"
+                        Title="@Loc["ToggleFullscreen"].Value" />
+      }
+   </div>
+
+   <!-- TABLE BODY -->
+   @if (Result != null && string.IsNullOrEmpty(Result.ErrorMessage) && Result.Columns.Any())
+   {
+      var visibleColumns = Result.Columns.Where(c => !c.IsHidden).ToList();
+      if (visibleColumns.Count == 0)
+      {
+         visibleColumns = Result.Columns;
+      }
+
+      <div class="results-body mud-table mud-simple-table mud-table-bordered mud-table-hover mud-elevation-0 compact-data-grid">
+         <table>
+            <thead class="mud-table-head">
+               <tr>
+                  <th class="sticky-th text-center" style="width: 40px; min-width: 40px; max-width: 40px;">#</th>
+
+                  @foreach (var col in visibleColumns)
+                  {
+                     double currentWidth = GetColumnWidth(col.ColumnName);
+
+                     <th class="sticky-th" style="width: @(currentWidth)px; min-width: @(currentWidth)px; max-width: @(currentWidth)px; position: relative;">
+
+                        <!-- HEADER CONTENT -->
+                        <div class="d-flex align-center" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%;">
+                           <span class="fw-bold mr-1">@col.ColumnName</span>
+                           <span class="mud-text-secondary" style="font-size: 0.65rem; font-weight: normal;">(@col.DataType.Name)</span>
+                        </div>
+
+                        <!-- RESIZE HANDLE -->
+                        <div class="col-resizer @(_resizingColumn == col.ColumnName ? "active" : "")"
+                             @onpointerdown="(e) => StartResize(e, col.ColumnName)"
+                             @onpointerdown:stopPropagation="true"
+                             @onpointerdown:preventDefault="true"></div>
+                     </th>
+                  }
+               </tr>
+            </thead>
+            <tbody>
+               @for (int r = 0; r < Result.Rows.Count; r++)
+               {
+                  int rowIndex = r;
+
+                  if (Result.Rows[rowIndex] is not IDictionary<string, object?> row) continue;
+
+                  <tr>
+                     <td class="row-number-cell" style="width: 40px; min-width: 40px; max-width: 40px;">
+                        @(rowIndex + 1)
+                     </td>
+
+                     @foreach (var col in visibleColumns)
+                     {
+                        double currentWidth = GetColumnWidth(col.ColumnName);
+                        bool isEditing = _editRowIndex == rowIndex && _editColumnName == col.ColumnName;
+                        bool isEditable = !string.IsNullOrEmpty(col.BaseTableName);
+                        bool isModified = PendingChanges.Any(c => c.RowIndex == rowIndex && c.ColumnName == col.ColumnName);
+
+                        <td @ondblclick="() => BeginEdit(rowIndex, col, row, isEditable)"
+                            class="@(isModified ? "cell-modified" : "") @(isEditable ? "cell-editable" : "cell-readonly")"
+                            style="width: @(currentWidth)px; min-width: @(currentWidth)px; max-width: @(currentWidth)px;">
+
+                           @if (isEditing)
+                           {
+                              <input type="text"
+                                     @ref="_editInputRef"
+                                     class="inline-edit-input"
+                                     @bind="_editValue"
+                                     @bind:event="oninput"
+                                     @onblur="() => CommitEdit(rowIndex, col, row)"
+                                     @onkeydown="(e) => HandleKeyDown(e, rowIndex, col, row)" />
+                           }
+                           else
+                           {
+                              bool hasValue = row.TryGetValue(col.ColumnName, out var cellValue) && cellValue != null;
+                              string displayText = hasValue ? cellValue!.ToString()! : "NULL";
+
+                              <div class="cell-content @(hasValue ? "" : "mud-text-secondary font-italic")" title="@displayText">
+                                 @displayText
+                              </div>
+                           }
+                        </td>
+                     }
+                  </tr>
+               }
+            </tbody>
+         </table>
+      </div>
+   }
+
+   else if (Result != null && !string.IsNullOrEmpty(Result.ErrorMessage))
+   {
+      <div class="pa-4">
+         <MudAlert Severity="Severity.Error">@Result.ErrorMessage</MudAlert>
+      </div>
+   }
+</div>
+
+<style>
+   /* ==========================================
+         RESULTS GRID STYLES
+         ========================================== */
+
+   .results-container {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      width: 100%;
+      background-color: var(--mud-palette-background);
+      position: relative;
+   }
+
+   .results-fullscreen {
+      position: fixed !important;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100vw !important;
+      height: 100vh !important;
+      z-index: 99999 !important;
+   }
+
+   .results-header {
+      background-color: var(--mud-palette-surface);
+      border-bottom: 1px solid var(--mud-palette-lines-default);
+   }
+
+   .results-body {
+      overflow: auto;
+      flex: 1;
+   }
+
+   .compact-data-grid table {
+      border-collapse: collapse;
+      table-layout: fixed;
+      width: max-content;
+   }
+
+   .compact-data-grid th, .compact-data-grid td {
+      padding: 2px 6px !important;
+      font-size: 0.75rem !important;
+      height: 24px !important;
+      line-height: 1.2 !important;
+      border-bottom: 1px solid var(--mud-palette-lines-default) !important;
+      border-right: 1px solid var(--mud-palette-lines-default) !important;
+   }
+
+   .sticky-th {
+      background-color: var(--mud-palette-surface) !important;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      box-shadow: 0 1px 0 var(--mud-palette-lines-default);
+   }
+
+   .row-number-cell {
+      text-align: center;
+      color: var(--mud-palette-text-secondary);
+      background-color: var(--mud-palette-background-grey) !important;
+      font-weight: 500;
+   }
+
+   .cell-content {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+      user-select: none;
+   }
+
+   .cell-editable:hover {
+      background-color: rgba(var(--mud-palette-primary-rgb), 0.05) !important;
+      cursor: text;
+   }
+
+   .cell-readonly:hover {
+      background-color: rgba(var(--mud-palette-error-rgb), 0.05) !important;
+      cursor: not-allowed;
+   }
+
+   .cell-modified {
+      background-color: rgba(var(--mud-palette-warning-rgb), 0.15) !important;
+   }
+
+   .inline-edit-input {
+      width: 100%;
+      height: 20px;
+      padding: 0 2px;
+      margin: 0;
+      border: 1px solid var(--mud-palette-primary);
+      outline: none;
+      background-color: var(--mud-palette-surface);
+      color: var(--mud-palette-text-primary);
+      font-family: inherit;
+      font-size: inherit;
+      box-sizing: border-box;
+   }
+
+   /* COLUMN RESIZING CSS */
+   .col-resizer {
+      position: absolute;
+      top: 0;
+      right: -2px;
+      width: 5px;
+      height: 100%;
+      cursor: col-resize;
+      z-index: 3;
+      background-color: transparent;
+      transition: background-color 0.1s;
+   }
+
+      .col-resizer:hover, .col-resizer.active {
+         background-color: var(--mud-palette-primary);
+      }
+
+   .resizing-glass-pane {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 999999;
+      cursor: col-resize;
+      background: transparent;
+   }
+</style>

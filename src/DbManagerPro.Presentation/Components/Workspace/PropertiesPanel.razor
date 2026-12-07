@@ -1,0 +1,179 @@
+﻿@namespace DbManagerPro.Presentation.Components.Workspace
+
+@using DbManagerPro.Domain.Entities
+@using DbManagerPro.Domain.Entities.QueryBuilder
+@using DbManagerPro.Domain.Enums
+@using DbManagerPro.Presentation.Models
+@using DbManagerPro.Presentation.Resources
+@using Microsoft.Extensions.Localization
+@using MudBlazor
+
+@inject IStringLocalizer<AppResources> Loc
+
+<div class="d-flex flex-column" style="height: 100%; width: 100%; background-color: var(--mud-palette-surface); border-left: 1px solid var(--mud-palette-lines-default);">
+
+   <!-- ========================================== -->
+   <!-- 1. PANEL HEADER                            -->
+   <!-- ========================================== -->
+   <div class="d-flex align-center justify-space-between px-3 py-2" style="border-bottom: 1px solid var(--mud-palette-lines-default); background-color: rgba(var(--mud-palette-primary-rgb), 0.05);">
+      <MudText Typo="Typo.subtitle2" Style="font-weight: 600;">
+         @GetPanelTitle()
+      </MudText>
+      <MudIconButton Icon="@Icons.Material.Filled.Close" Size="Size.Small" OnClick="ClosePanelAsync" />
+   </div>
+
+   <!-- ========================================== -->
+   <!-- 2. CONTENT (Dynamic based on object type)  -->
+   <!-- ========================================== -->
+   <div class="pa-3" style="overflow-y: auto; flex: 1;">
+
+      @if (SelectedItem == null)
+      {
+         <MudText Typo="Typo.body2" Class="mud-text-secondary" Style="font-style: italic;">
+            @Loc["SelectObjectForProperties"]
+         </MudText>
+      }
+      else if (SelectedItem is VisualTable table)
+      {
+         <!-- 2.1 TABLE CONTROLS (DESIGN) -->
+         <div class="d-flex flex-column gap-4">
+            <MudTextField Value="@table.Name" Label="@Loc["SourceTable"].Value" ReadOnly="true" Variant="Variant.Outlined" Dense="true" />
+            <MudTextField Value="@table.Alias" ValueChanged="@(async (string val) => await HandleTableAliasChangedAsync(table, val))" Label="@Loc["TableAliasDisplay"].Value" Variant="Variant.Outlined" Dense="true" Immediate="true" />
+
+            <MudDivider Class="my-2" />
+
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Filled.Delete" FullWidth="true" OnClick="@(async () => await HandleRemoveTableAsync(table))">
+               @Loc["RemoveFromQuery"]
+            </MudButton>
+         </div>
+      }
+      else if (SelectedItem is ValueTuple<VisualTable, VisualColumn> columnData)
+      {
+         <!-- 2.2 COLUMN CONTROLS (DESIGN) -->
+         <div class="d-flex flex-column gap-3">
+            <MudText Typo="Typo.body2" Class="mud-text-secondary">@Loc["TableColon"]</MudText>
+            <MudText Typo="Typo.body1" Class="fw-bold mb-2">@columnData.Item1.Name</MudText>
+
+            <MudTextField Value="@columnData.Item2.Name" Label="@Loc["ColumnName"].Value" ReadOnly="true" Variant="Variant.Outlined" Dense="true" />
+            <MudTextField Value="@columnData.Item2.DataType" Label="@Loc["DataType"].Value" ReadOnly="true" Variant="Variant.Outlined" Dense="true" />
+
+            <MudTextField Value="@columnData.Item2.Alias" ValueChanged="@(async (string val) => await HandleColumnAliasChangedAsync(columnData.Item1, columnData.Item2, val))" Label="@Loc["ColumnAliasDisplay"].Value" Variant="Variant.Outlined" Dense="true" Immediate="true" />
+
+            <MudSwitch Value="@columnData.Item2.IsSelected" ValueChanged="@(async (bool val) => await HandleColumnSelectionToggledAsync(columnData.Item1, columnData.Item2))" Color="Color.Primary" Label="@Loc["ShowInQueryResults"].Value" Class="mt-2" />
+         </div>
+      }
+      else if (SelectedItem is VisualRelationship join)
+      {
+         <!-- 2.3 RELATIONSHIP CONTROLS (JOIN) -->
+         <div class="d-flex flex-column gap-3">
+            <MudText Typo="Typo.body2" Class="mud-text-secondary">@Loc["SourceColumnLeft"]</MudText>
+            <MudText Typo="Typo.body1" Class="fw-bold mb-2">@join.SourceTableId . @join.SourceColumnName</MudText>
+
+            <MudText Typo="Typo.body2" Class="mud-text-secondary">@Loc["TargetColumnRight"]</MudText>
+            <MudText Typo="Typo.body1" Class="fw-bold mb-2">@join.TargetTableId . @join.TargetColumnName</MudText>
+
+            <MudSelect T="JoinType" Value="@join.JoinType" ValueChanged="@(async (JoinType type) => await HandleJoinTypeChangedAsync(join, type))" Label="@Loc["JoinType"].Value" Variant="Variant.Outlined" Dense="true">
+               <MudSelectItem Value="JoinType.Inner">Inner Join</MudSelectItem>
+               <MudSelectItem Value="JoinType.Left">Left Outer Join</MudSelectItem>
+               <MudSelectItem Value="JoinType.Right">Right Outer Join</MudSelectItem>
+            </MudSelect>
+
+            <MudDivider Class="my-2" />
+
+            <MudButton Color="Color.Error" Variant="Variant.Filled" FullWidth="true" StartIcon="@Icons.Material.Filled.Delete" OnClick="@(async () => await HandleRemoveJoinAsync(join))">
+               @Loc["DeleteRelationship"]
+            </MudButton>
+         </div>
+      }
+      else if (SelectedItem is TableInfo dbTable)
+      {
+         <!-- 2.4 EXPLORER OBJECTS: TABLE -->
+         <div class="d-flex flex-column gap-3">
+            <MudAlert Severity="Severity.Normal" Icon="@Icons.Material.Filled.Storage" Class="mb-2 py-1">@Loc["DatabaseTable"]</MudAlert>
+            <MudTextField Value="@dbTable.Schema" Label="@Loc["Schema"].Value" ReadOnly="true" Variant="Variant.Outlined" Dense="true" />
+            <MudTextField Value="@dbTable.Name" Label="@Loc["TableName"].Value" ReadOnly="true" Variant="Variant.Outlined" Dense="true" />
+
+            <MudDivider Class="my-2" />
+
+            <div class="d-flex justify-space-between">
+               <MudText Typo="Typo.body2" Class="mud-text-secondary">@Loc["ColumnCount"]</MudText>
+               <MudText Typo="Typo.body2" Class="fw-bold">@(dbTable.Columns?.Count ?? 0)</MudText>
+            </div>
+            <div class="d-flex justify-space-between">
+               <MudText Typo="Typo.body2" Class="mud-text-secondary">@Loc["IndexCount"]</MudText>
+               <MudText Typo="Typo.body2" Class="fw-bold">@(dbTable.Indexes?.Count ?? 0)</MudText>
+            </div>
+            <div class="d-flex justify-space-between">
+               <MudText Typo="Typo.body2" Class="mud-text-secondary">@Loc["ForeignKeysCount"]</MudText>
+               <MudText Typo="Typo.body2" Class="fw-bold">@(dbTable.ForeignKeys?.Count ?? 0)</MudText>
+            </div>
+         </div>
+      }
+      else if (SelectedItem is ViewInfo dbView)
+      {
+         <!-- 2.5 EXPLORER OBJECTS: VIEW -->
+         <div class="d-flex flex-column gap-3">
+            <MudAlert Severity="Severity.Normal" Icon="@Icons.Material.Filled.ViewList" Class="mb-2 py-1">@Loc["ViewDatabase"]</MudAlert>
+            <MudTextField Value="@dbView.Schema" Label="@Loc["Schema"].Value" ReadOnly="true" Variant="Variant.Outlined" Dense="true" />
+            <MudTextField Value="@dbView.Name" Label="@Loc["ViewName"].Value" ReadOnly="true" Variant="Variant.Outlined" Dense="true" />
+         </div>
+      }
+      else if (SelectedItem is RoutineInfo dbRoutine)
+      {
+         <!-- 2.6 EXPLORER OBJECTS: ROUTINE -->
+         <div class="d-flex flex-column gap-3">
+            <MudAlert Severity="Severity.Normal" Icon="@Icons.Material.Filled.Code" Class="mb-2 py-1">@dbRoutine.RoutineType</MudAlert>
+            <MudTextField Value="@dbRoutine.Schema" Label="@Loc["Schema"].Value" ReadOnly="true" Variant="Variant.Outlined" Dense="true" />
+            <MudTextField Value="@dbRoutine.Name" Label="@Loc["RoutineName"].Value" ReadOnly="true" Variant="Variant.Outlined" Dense="true" />
+         </div>
+      }
+      else if (SelectedItem is ValueTuple<TableInfo, ColumnInfo> dbColumnData)
+      {
+         <!-- 2.7 EXPLORER OBJECTS: DATABASE COLUMN -->
+         <div class="d-flex flex-column gap-3">
+            <MudAlert Severity="Severity.Normal" Icon="@Icons.Material.Filled.ViewColumn" Class="mb-2 py-1">@Loc["DatabaseColumn"]</MudAlert>
+            <MudText Typo="Typo.body2" Class="mud-text-secondary">@Loc["BelongsToTable"]</MudText>
+            <MudText Typo="Typo.body1" Class="fw-bold mb-2">@dbColumnData.Item1.FullName</MudText>
+
+            <MudTextField Value="@dbColumnData.Item2.Name" Label="@Loc["ColumnName"].Value" ReadOnly="true" Variant="Variant.Outlined" Dense="true" />
+            <MudTextField Value="@dbColumnData.Item2.DataType" Label="@Loc["DataType"].Value" ReadOnly="true" Variant="Variant.Outlined" Dense="true" />
+
+            <MudSwitch Value="@dbColumnData.Item2.IsNullable" Color="Color.Primary" Label="@Loc["AllowsNullValue"].Value" ReadOnly="true" />
+            <MudSwitch Value="@dbColumnData.Item2.IsPrimaryKey" Color="Color.Warning" Label="@Loc["PrimaryKeyPK"].Value" ReadOnly="true" />
+            <MudSwitch Value="@dbColumnData.Item2.IsIdentity" Color="Color.Info" Label="@Loc["AutoIncrementIdentity"].Value" ReadOnly="true" />
+         </div>
+      }
+      else if (SelectedItem is ValueTuple<string, TableInfo, ForeignKeyInfo> fkData && fkData.Item1 == "FK")
+      {
+         <!-- 2.8 EXPLORER OBJECTS: FOREIGN KEY -->
+         <div class="d-flex flex-column gap-3">
+            <MudAlert Severity="Severity.Normal" Icon="@Icons.Material.Filled.Link" Class="mb-2 py-1">@Loc["ForeignKeyDatabase"]</MudAlert>
+            <MudText Typo="Typo.body2" Class="mud-text-secondary">@Loc["TableColon"]</MudText>
+            <MudText Typo="Typo.body1" Class="fw-bold mb-2">@fkData.Item2.FullName</MudText>
+
+            <MudTextField Value="@fkData.Item3.Name" Label="@Loc["KeyName"].Value" ReadOnly="true" Variant="Variant.Outlined" Dense="true" />
+            <MudTextField Value="@fkData.Item3.ParentColumn" Label="@Loc["SourceColumn"].Value" ReadOnly="true" Variant="Variant.Outlined" Dense="true" />
+            <MudTextField Value="@fkData.Item3.ReferencedTable" Label="@Loc["ReferencedTable"].Value" ReadOnly="true" Variant="Variant.Outlined" Dense="true" />
+         </div>
+      }
+      else if (SelectedItem is ValueTuple<string, TableInfo, IndexInfo> idxData && idxData.Item1 == "IDX")
+      {
+         <!-- 2.9 EXPLORER OBJECTS: INDEX -->
+         <div class="d-flex flex-column gap-3">
+            <MudAlert Severity="Severity.Normal" Icon="@Icons.Material.Filled.FormatListNumbered" Class="mb-2 py-1">@Loc["IndexDatabase"]</MudAlert>
+            <MudText Typo="Typo.body2" Class="mud-text-secondary">@Loc["TableColon"]</MudText>
+            <MudText Typo="Typo.body1" Class="fw-bold mb-2">@idxData.Item2.FullName</MudText>
+
+            <MudTextField Value="@idxData.Item3.IndexName" Label="@Loc["IndexName"].Value" ReadOnly="true" Variant="Variant.Outlined" Dense="true" />
+            <MudTextField Value="@idxData.Item3.ColumnName" Label="@Loc["Columns"].Value" ReadOnly="true" Variant="Variant.Outlined" Dense="true" />
+            <MudTextField Value="@idxData.Item3.TypeDesc" Label="@Loc["IndexType"].Value" ReadOnly="true" Variant="Variant.Outlined" Dense="true" />
+            <MudSwitch Value="@idxData.Item3.IsUnique" Color="Color.Primary" Label="@Loc["UniqueIndex"].Value" ReadOnly="true" />
+         </div>
+      }
+      else
+      {
+         <!-- FALLBACK -->
+         <MudText Typo="Typo.body2" Class="mud-text-secondary">@Loc["PropertiesNotSupportedForType"]</MudText>
+      }
+   </div>
+</div>

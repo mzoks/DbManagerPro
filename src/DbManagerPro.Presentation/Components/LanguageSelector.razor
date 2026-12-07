@@ -1,0 +1,27 @@
+﻿@using DbManagerPro.Application.Interfaces
+@using DbManagerPro.Domain.Entities
+
+@inject NavigationManager Navigation
+@inject IUserPreferencesService PreferencesService
+
+<MudSelect T="string" Value="@PreferencesService.Current.Language" ValueChanged="ChangeLanguageAsync"
+           Margin="Margin.Dense" Variant="Variant.Outlined"
+           Style="min-width: 150px; background-color: transparent;">
+
+   @foreach (var lang in PreferencesService.Current.SupportedLanguages)
+   {
+      <MudSelectItem Value="@lang.Code">@lang.DisplayName</MudSelectItem>
+   }
+
+</MudSelect>
+
+@code {
+   private async Task ChangeLanguageAsync(string cultureCode)
+   {
+      PreferencesService.Current.Language = cultureCode;
+      await PreferencesService.SaveAsync();
+
+      await Task.Delay(50);
+      Navigation.NavigateTo(Navigation.Uri, forceLoad: true);
+   }
+}

@@ -1,0 +1,25 @@
+﻿@page "/not-found"
+@layout MainLayout
+@using MudBlazor
+
+<PageTitle>@Loc["PageNotFoundTitle"]</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Small" Class="d-flex flex-column align-center justify-center mt-16 pt-16">
+
+   <MudIcon Icon="@Icons.Material.Filled.SearchOff" Color="Color.Default" Style="font-size: 120px;" />
+
+   <MudText Typo="Typo.h2" Color="Color.Primary" Class="mt-4 mb-2">404</MudText>
+   
+   <MudText Typo="Typo.h5" Align="Align.Center" GutterBottom="true">
+      @Loc["PageNotFound"]
+   </MudText>
+
+   <MudText Typo="Typo.body1" Align="Align.Center" Color="Color.Secondary" Class="mb-8">
+      @Loc["PageNotFoundDescription"]
+   </MudText>
+
+   <MudButton Href="/" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Home" Size="Size.Large">
+      @Loc["BackToHome"]
+   </MudButton>
+
+</MudContainer>

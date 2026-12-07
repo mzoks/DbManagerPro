@@ -1,0 +1,23 @@
+﻿@page "/Error"
+@using MudBlazor
+
+<PageTitle>@Loc["Error"]</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Small" Class="d-flex flex-column align-center justify-center" Style="height: 100vh;">
+    <MudIcon Icon="@Icons.Material.Filled.ErrorOutline" Color="Color.Error" Style="font-size: 5rem;" Class="mb-4" />
+    
+    <MudText Typo="Typo.h4" Color="Color.Error" Class="mb-4" Align="Align.Center">
+        @Loc["AnErrorOccurred"]
+    </MudText>
+    
+    <MudText Typo="Typo.body1" Class="mb-6 mud-text-secondary" Align="Align.Center">
+        @Loc["ErrorUnexpectedMessage"]
+    </MudText>
+    
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/" StartIcon="@Icons.Material.Filled.Home">
+        @Loc["BackToHome"]
+    </MudButton>
+</MudContainer>
+
+@code {
+}

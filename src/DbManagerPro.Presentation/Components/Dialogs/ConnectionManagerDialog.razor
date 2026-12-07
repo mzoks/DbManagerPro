@@ -1,0 +1,86 @@
+﻿@namespace DbManagerPro.Presentation.Components.Dialogs
+
+@using DbManagerPro.Domain.Entities
+@using DbManagerPro.Presentation.Resources
+@using Microsoft.Extensions.Localization
+@using MudBlazor
+
+@inject IStringLocalizer<AppResources> Loc
+
+<MudDialog>
+   <TitleContent>
+      <MudText Typo="Typo.h6">
+         <MudIcon Icon="@Icons.Material.Filled.Storage" Class="mr-3" /> @Loc["ManageConnections"]
+      </MudText>
+   </TitleContent>
+
+   <DialogContent>
+      <!-- ACTION BAR -->
+      <MudButton Variant="Variant.Filled"
+                 Color="Color.Primary"
+                 StartIcon="@Icons.Material.Filled.Add"
+                 OnClick="OpenAddDialogAsync"
+                 Class="mb-3">
+         @Loc["NewConnection"]
+      </MudButton>
+
+      <!-- CONNECTIONS LIST -->
+      @if (_connections == null)
+      {
+         <div class="d-flex justify-center my-4">
+            <MudProgressCircular Color="Color.Primary" Indeterminate="true" />
+         </div>
+      }
+      else if (!_connections.Any())
+      {
+         <MudAlert Severity="Severity.Info">@Loc["NoSavedConnections"]</MudAlert>
+      }
+      else
+      {
+         <MudTable Items="@_connections" Hover="true" Dense="true" Class="mud-elevation-1">
+            <HeaderContent>
+               <MudTh>@Loc["Name"]</MudTh>
+               <MudTh>@Loc["Environment"]</MudTh>
+               <MudTh>@Loc["ServerExtracted"]</MudTh>
+               <MudTh Style="text-align:right">@Loc["Actions"]</MudTh>
+            </HeaderContent>
+            <RowTemplate Context="conn">
+               <MudTd DataLabel="@Loc["Name"].Value">
+                  <strong>@conn.Name</strong>
+               </MudTd>
+
+               <MudTd DataLabel="@Loc["Environment"].Value">
+                  <MudChip T="string" Color="@GetEnvironmentColor(conn.Environment)" Size="Size.Small">
+                     @conn.Environment.ToString()
+                  </MudChip>
+               </MudTd>
+
+               <MudTd DataLabel="@Loc["ServerExtracted"].Value">
+                  <MudText Typo="Typo.caption">
+                     @GetServerName(conn.ConnectionString)
+                  </MudText>
+               </MudTd>
+
+               <MudTd Style="text-align:right">
+                  <MudTooltip Text="@Loc["EditConnection"].Value">
+                     <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                    Color="Color.Info"
+                                    Size="Size.Small"
+                                    OnClick="@(() => OpenEditDialogAsync(conn))" />
+                  </MudTooltip>
+                  <MudTooltip Text="@Loc["DeleteConfirmation"].Value">
+                     <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                    Color="Color.Error"
+                                    Size="Size.Small"
+                                    OnClick="@(() => DeleteConnectionAsync(conn))" />
+                  </MudTooltip>
+               </MudTd>
+            </RowTemplate>
+         </MudTable>
+      }
+   </DialogContent>
+
+   <DialogActions>
+      <MudButton Color="Color.Default" OnClick="CloseDialog">@Loc["Close"]</MudButton>
+   </DialogActions>
+</MudDialog>

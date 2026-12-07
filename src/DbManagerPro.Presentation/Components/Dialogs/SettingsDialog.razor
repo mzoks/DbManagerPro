@@ -1,0 +1,359 @@
+﻿@namespace DbManagerPro.Presentation.Components.Dialogs
+
+@using DbManagerPro.Domain.Entities
+@using DbManagerPro.Domain.Enums
+@using DbManagerPro.Presentation.Helpers
+@using Microsoft.SqlServer.TransactSql.ScriptDom
+@using MudBlazor
+
+<MudDialog DisableSidePadding="true" Style="min-width: 950px; max-width: 95vw;">
+   <DialogContent>
+      <div class="ide-settings-container">
+
+         <!-- LEFT SIDEBAR (VS Code style tree) -->
+         <div class="ide-settings-sidebar">
+            <div class="settings-group-title" style="margin-top: 0;">@Loc["System"]</div>
+            <div class="settings-item @(_activeTab == "General" ? "active" : "")" @onclick="@(() => SetTab("General"))">@Loc["ThemesAndAppearance"]</div>
+            <div class="settings-item @(_activeTab == "Shortcuts" ? "active" : "")" @onclick="@(() => SetTab("Shortcuts"))">@Loc["KeyboardShortcuts"]</div>
+
+            <div class="settings-group-title">@Loc["SqlEditor"]</div>
+            <div class="settings-item @(_activeTab == "SqlFormatting" ? "active" : "")" @onclick="@(() => SetTab("SqlFormatting"))">@Loc["Formatting"]</div>
+
+            <div class="settings-group-title">@Loc["Files"]</div>
+            <div class="settings-item disabled" title="@Loc["AvailableInFutureVersions"]">@Loc["Paths"]</div>
+         </div>
+
+         <!-- RIGHT CONTENT -->
+         <div class="ide-settings-content">
+
+            @if (_activeTab == "General")
+            {
+               <!-- TAB: GENERAL (THEMES) -->
+               <div class="settings-section-header">
+                  <div class="settings-section-header-title">
+                     <MudIcon Icon="@Icons.Material.Filled.Palette" Size="Size.Small" />
+                     @Loc["AppearanceAndBehavior"]
+                  </div>
+               </div>
+
+               <MudSwitch T="bool" @bind-Value="_isDarkMode" Label="@Loc["DarkMode"].Value" Color="Color.Primary" Size="Size.Small" Class="mb-2" />
+               <div class="compact-desc mb-6">@Loc["DarkModeDescription"]</div>
+
+               <MudAlert Severity="Severity.Info" Dense="true" Class="mt-4">@Loc["LanguageAndFontComingSoon"]</MudAlert>
+            }
+            else if (_activeTab == "Shortcuts")
+            {
+               <!-- TAB: SHORTCUTS -->
+               <div class="settings-section-header">
+                  <div class="settings-section-header-title">
+                     <MudIcon Icon="@Icons.Material.Filled.Keyboard" Size="Size.Small" />
+                     @Loc["KeyboardShortcuts"]
+                  </div>
+                  <MudButton Color="Color.Error" Variant="Variant.Text" OnClick="ResetToDefaults" Size="Size.Small">@Loc["RestoreDefaults"]</MudButton>
+               </div>
+
+               <MudTable Items="CommandConfig.Commands" Dense="true" Hover="true" Breakpoint="Breakpoint.Sm" GroupBy="@_groupDefinition" Elevation="0">
+                  <HeaderContent>
+                     <MudTh>@Loc["Command"]</MudTh>
+                     <MudTh>@Loc["DefaultShortcut"]</MudTh>
+                     <MudTh>@Loc["YourShortcut"]</MudTh>
+                     <MudTh></MudTh>
+                  </HeaderContent>
+                  <GroupHeaderTemplate Context="groupContext">
+                     <MudTh Class="mud-theme-primary" colspan="4" Style="font-weight: bold; font-size: 0.85rem; padding-top: 4px; padding-bottom: 4px;">
+                        @groupContext.GroupName
+                     </MudTh>
+                  </GroupHeaderTemplate>
+                  <RowTemplate Context="cmdContext">
+                     <MudTd DataLabel="@Loc["Command"].Value">
+                        <div class="d-flex align-center" style="font-size: 0.85rem;">
+                           <MudIcon Icon="@IconMapper.GetIcon(cmdContext.IconName)" Size="Size.Small" Class="mr-2" />
+                           @cmdContext.DisplayName
+                        </div>
+                     </MudTd>
+                     <MudTd DataLabel="@Loc["DefaultShortcut"].Value">
+                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@cmdContext.DefaultShortcut</MudChip>
+                     </MudTd>
+                     <MudTd DataLabel="@Loc["YourShortcut"].Value">
+                        @if (_editingCommandId == cmdContext.Id)
+                        {
+                           <div @onkeydown="HandleKeyDown" @onkeydown:preventDefault="true" style="width: 100%;">
+                              <MudTextField Value="@_tempShortcut"
+                                            T="string"
+                                            Placeholder="@Loc["PressKeys"].Value"
+                                            Margin="Margin.Dense"
+                                            AutoFocus="true"
+                                            Variant="Variant.Outlined"
+                                            ReadOnly="true"
+                                            Error="@_hasDuplicate"
+                                            ErrorText="@_duplicateMessage"
+                                            Style="margin-top: -8px; margin-bottom: -8px; min-width: 150px; font-size: 0.85rem;" />
+                           </div>
+                        }
+                        else
+                        {
+                           @if (!string.IsNullOrEmpty(cmdContext.CustomShortcut))
+                           {
+                              <MudChip T="string" Size="Size.Small" Color="Color.Primary" OnClose="@(() => ClearCustomShortcut(cmdContext.Id))">
+                                 @cmdContext.CustomShortcut
+                              </MudChip>
+                           }
+                           else
+                           {
+                              <span style="opacity: 0.5; font-size: 0.8rem;">@Loc["None"]</span>
+                           }
+                        }
+                     </MudTd>
+                     <MudTd DataLabel="@Loc["Action"].Value" Style="text-align: right;">
+                        @if (_editingCommandId == cmdContext.Id)
+                        {
+                           <MudIconButton Icon="@Icons.Material.Filled.Check" Color="Color.Success" Size="Size.Small" OnClick="SaveEdit" Disabled="@_hasDuplicate" Title="@Loc["Confirm"].Value" />
+                           <MudIconButton Icon="@Icons.Material.Filled.Close" Color="Color.Error" Size="Size.Small" OnClick="CancelEdit" Title="@Loc["Cancel"].Value" />
+                        }
+                        else
+                        {
+                           <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" OnClick="@(() => StartEdit(cmdContext))" Title="@Loc["EditShortcut"].Value" />
+                        }
+                     </MudTd>
+                  </RowTemplate>
+               </MudTable>
+            }
+            else if (_activeTab == "SqlFormatting")
+            {
+               <!-- TAB: SQL FORMATTING -->
+               <div class="settings-section-header">
+                  <div class="settings-section-header-title">
+                     <MudIcon Icon="@Icons.Material.Filled.AutoFixHigh" Size="Size.Small" />
+                     @Loc["SqlFormatting"]
+                  </div>
+               </div>
+
+               <!-- GROUP 1: Basic style and indentation -->
+               <div class="format-group-title mt-0">@Loc["BasicStyleAndIndentation"]</div>
+               <MudGrid Spacing="2">
+                  <MudItem xs="12" sm="3">
+                     <MudSelect T="KeywordCasing" Label="@Loc["Keywords"].Value" @bind-Value="_formatting.KeywordCasing" Dense="true" Variant="Variant.Outlined" Class="dense-input">
+                        <MudSelectItem Value="KeywordCasing.Uppercase">UPPERCASE</MudSelectItem>
+                        <MudSelectItem Value="KeywordCasing.Lowercase">lowercase</MudSelectItem>
+                        <MudSelectItem Value="KeywordCasing.PascalCase">PascalCase</MudSelectItem>
+                     </MudSelect>
+                  </MudItem>
+
+                  <MudItem xs="12" sm="3">
+                     <MudSelect T="CommaPlacement" Label="@Loc["CommaStyle"].Value" @bind-Value="_formatting.CommaPlacement" Dense="true" Variant="Variant.Outlined" Class="dense-input">
+                        <MudSelectItem Value="CommaPlacement.Trailing">@Loc["CommaTrailing"]</MudSelectItem>
+                        <MudSelectItem Value="CommaPlacement.Leading">@Loc["CommaLeading"]</MudSelectItem>
+                     </MudSelect>
+                  </MudItem>
+
+                  <MudItem xs="12" sm="3">
+                     <MudSelect T="ColumnAliasStyle" Label="@Loc["AliasStyle"].Value" @bind-Value="_formatting.ColumnAliasStyle" Dense="true" Variant="Variant.Outlined" Class="dense-input">
+                        <MudSelectItem Value="ColumnAliasStyle.AsKeyword">@Loc["AliasAsKeyword"]</MudSelectItem>
+                        <MudSelectItem Value="ColumnAliasStyle.EqualsSign">@Loc["AliasEqualsSign"]</MudSelectItem>
+                        <MudSelectItem Value="ColumnAliasStyle.Preserve">@Loc["AliasPreserve"]</MudSelectItem>
+                     </MudSelect>
+                  </MudItem>
+
+                  <MudItem xs="12" sm="3" Class="d-flex gap-2">
+                     <MudNumericField T="int" @bind-Value="_formatting.IndentationSize" Label="@Loc["Size"].Value" Min="1" Max="10" Dense="true" Variant="Variant.Outlined" Class="dense-input flex-grow-0" Style="width: 60px;" />
+                     <MudSelect T="IndentationMode" Label="@Loc["Indentation"].Value" @bind-Value="_formatting.IndentationMode" Dense="true" Variant="Variant.Outlined" Class="dense-input">
+                        <MudSelectItem Value="IndentationMode.Spaces">@Loc["Spaces"]</MudSelectItem>
+                        <MudSelectItem Value="IndentationMode.Tabs">@Loc["Tabs"]</MudSelectItem>
+                     </MudSelect>
+                  </MudItem>
+               </MudGrid>
+
+               <!-- GROUP 2: New lines -->
+               <div class="format-group-title">@Loc["NewLines"]</div>
+               <MudGrid Spacing="2">
+                  <MudItem xs="12" sm="4">
+                     <MudSwitch T="bool" @bind-Value="_formatting.NewLineBeforeFromClause" Label="@Loc["BeforeFromClause"].Value" Color="Color.Primary" Size="Size.Small" Class="dense-switch" />
+                     <MudSwitch T="bool" @bind-Value="_formatting.NewLineBeforeWhereClause" Label="@Loc["BeforeWhereClause"].Value" Color="Color.Primary" Size="Size.Small" Class="dense-switch" />
+                  </MudItem>
+                  <MudItem xs="12" sm="4">
+                     <MudSwitch T="bool" @bind-Value="_formatting.NewLineBeforeGroupByClause" Label="@Loc["BeforeGroupByClause"].Value" Color="Color.Primary" Size="Size.Small" Class="dense-switch" />
+                     <MudSwitch T="bool" @bind-Value="_formatting.NewLineBeforeOrderByClause" Label="@Loc["BeforeOrderByClause"].Value" Color="Color.Primary" Size="Size.Small" Class="dense-switch" />
+                  </MudItem>
+                  <MudItem xs="12" sm="4">
+                     <MudSwitch T="bool" @bind-Value="_formatting.NewLineBeforeJoinClause" Label="@Loc["BeforeJoinClause"].Value" Color="Color.Primary" Size="Size.Small" Class="dense-switch" />
+                     <MudSwitch T="bool" @bind-Value="_formatting.BreakJoinOnClause" Label="@Loc["NewLineForOnCondition"].Value" Color="Color.Secondary" Size="Size.Small" Class="dense-switch" />
+                  </MudItem>
+               </MudGrid>
+
+               <!-- GROUP 3: Multiline lists and positioning -->
+               <div class="format-group-title">@Loc["MultilineListsAndPositioning"]</div>
+               <MudGrid Spacing="2">
+                  <MudItem xs="12" sm="4">
+                     <MudSwitch T="bool" @bind-Value="_formatting.MultilineSelectElementsList" Label="@Loc["SelectColumnsInMultipleLines"].Value" Color="Color.Primary" Size="Size.Small" Class="dense-switch" />
+                     <MudSwitch T="bool" @bind-Value="_formatting.MultilineWherePredicatesList" Label="@Loc["WhereConditionsInMultipleLines"].Value" Color="Color.Primary" Size="Size.Small" Class="dense-switch" />
+                  </MudItem>
+                  <MudItem xs="12" sm="4">
+                     <MudSwitch T="bool" @bind-Value="_formatting.MultilineInsertSourcesList" Label="@Loc["InsertValuesInMultipleLines"].Value" Color="Color.Primary" Size="Size.Small" Class="dense-switch" />
+                     <MudSwitch T="bool" @bind-Value="_formatting.MultilineHavingPredicatesList" Label="@Loc["HavingConditionsInMultipleLines"].Value" Color="Color.Primary" Size="Size.Small" Class="dense-switch" />
+                  </MudItem>
+                  <MudItem xs="12" sm="4">
+                     <MudSelect T="ClauseBodyAlignment" Label="@Loc["ClauseBodyAlignment"].Value" @bind-Value="_formatting.ClauseBodyAlignment" Dense="true" Variant="Variant.Outlined" Class="dense-input mt-1">
+                        <MudSelectItem Value="ClauseBodyAlignment.Aligned">@Loc["Aligned"]</MudSelectItem>
+                        <MudSelectItem Value="ClauseBodyAlignment.Indented">@Loc["Indented"]</MudSelectItem>
+                     </MudSelect>
+                     <MudSelect T="SqlVersion" Label="@Loc["ParserVersion"].Value" @bind-Value="_formatting.SqlVersion" Dense="true" Variant="Variant.Outlined" Class="dense-input mt-2">
+                        <MudSelectItem Value="SqlVersion.Sql160">@Loc["SqlServer2022"]</MudSelectItem>
+                        <MudSelectItem Value="SqlVersion.Sql170">@Loc["AzureSql"]</MudSelectItem>
+                     </MudSelect>
+                  </MudItem>
+               </MudGrid>
+
+               <!-- GROUP 4: Regex Patches -->
+               <div class="format-group-title">@Loc["RegexPatches"]</div>
+               <MudGrid Spacing="2">
+                  <MudItem xs="12" sm="6">
+                     <MudSwitch T="bool" @bind-Value="_formatting.PatchSelectTopInOneLine" Color="Color.Success" Size="Size.Small" Class="dense-switch" Label="@Loc["KeepTopAndDistinctWithSelect"].Value" />
+                     <div class="compact-desc ml-10 mb-2">@Loc["KeepTopAndDistinctWithSelectDesc"]</div>
+
+                     <MudSwitch T="bool" @bind-Value="_formatting.PatchFromTableInOneLine" Color="Color.Success" Size="Size.Small" Class="dense-switch" Label="@Loc["KeepMainTableWithFrom"].Value" />
+                     <div class="compact-desc ml-10">@Loc["KeepMainTableWithFromDesc"]</div>
+                  </MudItem>
+                  <MudItem xs="12" sm="6">
+                     <MudSwitch T="bool" @bind-Value="_formatting.PatchIndentJoinClauses" Color="Color.Success" Size="Size.Small" Class="dense-switch" Label="@Loc["ForceJoinIndentation"].Value" />
+                     <div class="compact-desc ml-10 mb-2">@Loc["ForceJoinIndentationDesc"]</div>
+
+                     <MudSwitch T="bool" @bind-Value="_formatting.PatchCaseStatementsInMultipleLines" Color="Color.Success" Size="Size.Small" Class="dense-switch" Label="@Loc["BreakCaseStatementsIntoMultipleLines"].Value" />
+                     <div class="compact-desc ml-10">@Loc["BreakCaseStatementsIntoMultipleLinesDesc"]</div>
+                  </MudItem>
+               </MudGrid>
+            }
+         </div>
+      </div>
+   </DialogContent>
+
+   <DialogActions>
+      <div style="padding: 12px 24px; border-top: 1px solid var(--mud-palette-lines-default); background-color: var(--mud-palette-surface); width: 100%; display: flex; justify-content: flex-end;">
+         <MudButton OnClick="Cancel" Class="mr-2" Size="Size.Small">@Loc["Cancel"]</MudButton>
+         <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="SaveSettingsAsync" Size="Size.Small" DisableElevation="true">@Loc["SaveSettings"]</MudButton>
+      </div>
+   </DialogActions>
+</MudDialog>
+
+<style>
+   /* IDE SETTINGS LAYOUT */
+   .ide-settings-container {
+      display: flex;
+      height: 75vh;
+      width: 100%;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+   }
+
+   /* LEFT SIDEBAR */
+   .ide-settings-sidebar {
+      width: 240px;
+      border-right: 1px solid var(--mud-palette-lines-default);
+      background: rgba(var(--mud-palette-primary-rgb), 0.02);
+      overflow-y: auto;
+      padding: 16px 0;
+      flex-shrink: 0;
+   }
+
+   .settings-group-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--mud-palette-text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 8px 16px 4px 16px;
+      margin-top: 8px;
+   }
+
+   .settings-item {
+      padding: 6px 16px 6px 24px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      color: var(--mud-palette-text-primary);
+      transition: all 0.15s ease-in-out;
+      display: flex;
+      align-items: center;
+   }
+
+      .settings-item:hover:not(.disabled) {
+         background: rgba(var(--mud-palette-primary-rgb), 0.05);
+      }
+
+      .settings-item.active {
+         background: rgba(var(--mud-palette-primary-rgb), 0.1);
+         color: var(--mud-palette-primary);
+         border-right: 3px solid var(--mud-palette-primary);
+         font-weight: 600;
+      }
+
+      .settings-item.disabled {
+         opacity: 0.4;
+         cursor: not-allowed;
+      }
+
+   /* RIGHT CONTENT */
+   .ide-settings-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 32px;
+      background: var(--mud-palette-surface);
+   }
+
+   .settings-section-header {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: var(--mud-palette-text-primary);
+      border-bottom: 1px solid var(--mud-palette-lines-default);
+      padding-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+   }
+
+   .settings-section-header-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+   }
+
+   /* COMPACT FORMATTING CONTROLS */
+   .mud-input-control {
+      margin-top: 0 !important;
+   }
+
+   .compact-desc {
+      font-size: 0.8rem;
+      color: var(--mud-palette-text-secondary);
+      line-height: 1.2;
+      margin-top: 2px;
+   }
+
+   /* SPECIFIC TO NEW SQL PANEL */
+   .format-group-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--mud-palette-primary);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      margin-top: 16px;
+      border-bottom: 1px dashed var(--mud-palette-lines-default);
+      padding-bottom: 4px;
+   }
+
+   .dense-switch {
+      margin-left: 0;
+      margin-bottom: -4px;
+   }
+
+      .dense-switch .mud-switch-label {
+         font-size: 0.85rem !important;
+         color: var(--mud-palette-text-primary);
+      }
+
+   .dense-input .mud-input {
+      font-size: 0.85rem !important;
+   }
+
+   .dense-input .mud-input-label {
+      font-size: 0.85rem !important;
+   }
+</style>

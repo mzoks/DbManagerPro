@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <meta charset="utf-8" />
+   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+   <title>DbManager Pro</title>
+   <base href="/" />
+
+   <!-- ========================================== -->
+   <!-- 1. APPLICATION & COMPONENT STYLES          -->
+   <!-- ========================================== -->
+   <link rel="stylesheet" href="_content/DbManagerPro.Presentation/app.css" />
+   <link rel="stylesheet" href="DbManagerPro.Desktop.styles.css" />
+
+   <!-- ========================================== -->
+   <!-- 2. MUDBLAZOR & TYPOGRAPHY                  -->
+   <!-- ========================================== -->
+   <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&display=swap" rel="stylesheet" />
+   <link href="_content/MudBlazor/MudBlazor.min.css" rel="stylesheet" />
+
+   <!-- ========================================== -->
+   <!-- 3. MONACO EDITOR STYLES                    -->
+   <!-- ========================================== -->
+   <link href="_content/BlazorMonaco/lib/monaco-editor/min/vs/editor/editor.main.css" rel="stylesheet" />
+</head>
+<body>
+   <div id="app">Učitavanje DbManager Pro...</div>
+
+   <!-- ========================================== -->
+   <!-- 1. BLAZOR HYBRID WEBVIEW & UI FRAMEWORK    -->
+   <!-- ========================================== -->
+   <script src="_framework/blazor.webview.js"></script>
+   <script src="_content/MudBlazor/MudBlazor.min.js"></script>
+
+   <!-- ========================================== -->
+   <!-- 2. MONACO EDITOR SCRIPTS                   -->
+   <!-- ========================================== -->
+   <script src="_content/BlazorMonaco/lib/monaco-editor/min/vs/loader.js"></script>
+   <script>
+            // @ts-nocheck
+            require.config({ paths: { 'vs': '_content/BlazorMonaco/lib/monaco-editor/min/vs' } });
+   </script>
+   <script src="_content/BlazorMonaco/lib/monaco-editor/min/vs/editor/editor.main.js"></script>
+   <script src="_content/BlazorMonaco/jsInterop.js"></script>
+
+   <!-- ========================================== -->
+   <!-- 3. CUSTOM WORKSPACE & VQE INTEROP          -->
+   <!-- ========================================== -->
+   <script>
+            // @ts-nocheck
+
+            // ------------------------------------------
+            // File Download Interop
+            // ------------------------------------------
+            window.downloadFileFromStream = async (fileName, contentStreamReference) => {
+               const arrayBuffer = await contentStreamReference.arrayBuffer();
+               const blob = new Blob([arrayBuffer]);
+               const url = URL.createObjectURL(blob);
+
+               try {
+                  const anchorElement = document.createElement('a');
+                  anchorElement.href = url;
+                  anchorElement.download = fileName ?? '';
+                  anchorElement.click();
+                  anchorElement.remove();
+               } finally {
+                  URL.revokeObjectURL(url);
+               }
+            };
+
+            // ------------------------------------------
+            // Visual Query Editor (VQE) Coordinate Utils
+            // ------------------------------------------
+            window.vqeUtils = {
+               getDropCoordinates: function (element, clientX, clientY, panX, panY, zoom) {
+                  if (!element) return { x: 0, y: 0 };
+
+                  const safeZoom = zoom || 1;
+                  const rect = element.getBoundingClientRect();
+                  const x = (clientX - rect.left - (panX || 0)) / safeZoom;
+                  const y = (clientY - rect.top - (panY || 0)) / safeZoom;
+
+                  return { x: Math.round(x), y: Math.round(y) };
+               }
+            };
+
+            // ------------------------------------------
+            // Monaco T-SQL Schema IntelliSense Provider
+            // ------------------------------------------
+            window.monacoSqlIntelliSense = {
+               registered: false,
+               schemaTables: [],
+
+               register: function (tables) {
+                  this.schemaTables = Array.isArray(tables) ? tables : [];
+                  if (this.registered) return;
+                  this.registered = true;
+
+                  const sqlKeywords = [
+                     "SELECT", "FROM", "WHERE", "INNER JOIN", "LEFT JOIN", "RIGHT JOIN",
+                     "FULL JOIN", "CROSS JOIN", "GROUP BY", "HAVING", "ORDER BY",
+                     "DESC", "ASC", "AND", "OR", "NOT", "IN", "EXISTS", "BETWEEN",
+                     "LIKE", "IS NULL", "IS NOT NULL", "ON", "AS", "DISTINCT", "TOP",
+                     "INSERT INTO", "VALUES", "UPDATE", "SET", "DELETE"
+                  ];
+
+                  const reservedClauses = [
+                     "ON", "WHERE", "JOIN", "INNER", "LEFT", "RIGHT",
+                     "FULL", "OUTER", "CROSS", "GROUP", "ORDER", "HAVING", "SET"
+                  ];
+
+                  const getProp = function (obj, prop) {
+                     if (!obj) return undefined;
+                     return obj[prop] !== undefined
+                        ? obj[prop]
+                        : obj[prop.charAt(0).toUpperCase() + prop.slice(1)];
+                  };
+
+                  monaco.languages.registerCompletionItemProvider("sql", {
+                     triggerCharacters: [".", " "],
+                     provideCompletionItems: function (model, position) {
+                        const word = model.getWordUntilPosition(position);
+                        const range = {
+                           startLineNumber: position.lineNumber,
+                           endLineNumber: position.lineNumber,
+                           startColumn: word.startColumn,
+                           endColumn: word.endColumn
+                        };
+
+                        const textUntilPosition = model.getValueInRange({
+                           startLineNumber: position.lineNumber,
+                           startColumn: 1,
+                           endLineNumber: position.lineNumber,
+                           endColumn: position.column
+                        });
+
+                        const dotMatch = textUntilPosition.match(/\[?([a-zA-Z0-9_]+)\]?\.$/);
+                        const suggestions = [];
+
+                        if (dotMatch) {
+                           const prefix = dotMatch[1];
+                           let actualTableName = prefix;
+
+                           // Resolve table alias (supports optional schema prefix and square brackets)
+                           const fullText = model.getValue();
+                           const aliasRegex = /(?:FROM|JOIN)\s+(?:\[?[a-zA-Z0-9_]+\]?\.)?\[?([a-zA-Z0-9_]+)\]?(?:\s+AS)?\s+\[?([a-zA-Z0-9_]+)\]?/gi;
+                           let match;
+
+                           while ((match = aliasRegex.exec(fullText)) !== null) {
+                              const tableName = match[1];
+                              const alias = match[2];
+
+                              if (
+                                 reservedClauses.indexOf(alias.toUpperCase()) === -1 &&
+                                 alias.toLowerCase() === prefix.toLowerCase()
+                              ) {
+                                 actualTableName = tableName;
+                                 break;
+                              }
+                           }
+
+                           const table = window.monacoSqlIntelliSense.schemaTables.find(t => {
+                              const name = getProp(t, 'name');
+                              return name && name.toLowerCase() === actualTableName.toLowerCase();
+                           });
+
+                           if (table) {
+                              const cols = getProp(table, 'columns') || [];
+                              cols.forEach(col => {
+                                 const colName = getProp(col, 'name');
+                                 if (!colName) return;
+
+                                 const isPk = getProp(col, 'isPrimaryKey');
+                                 const isFk = getProp(col, 'isForeignKey');
+
+                                 suggestions.push({
+                                    label: colName,
+                                    kind: monaco.languages.CompletionItemKind.Field,
+                                    insertText: colName,
+                                    range: range,
+                                    detail: getProp(col, 'dataType') || "",
+                                    documentation: isPk ? "Primary Key" : (isFk ? "Foreign Key" : "Column")
+                                 });
+                              });
+                           }
+                        } else {
+                           window.monacoSqlIntelliSense.schemaTables.forEach(table => {
+                              const tableName = getProp(table, 'name');
+                              if (!tableName) return;
+
+                              suggestions.push({
+                                 label: tableName,
+                                 kind: monaco.languages.CompletionItemKind.Class,
+                                 insertText: tableName,
+                                 range: range,
+                                 detail: "Table"
+                              });
+                           });
+
+                           sqlKeywords.forEach(kw => {
+                              suggestions.push({
+                                 label: kw,
+                                 kind: monaco.languages.CompletionItemKind.Keyword,
+                                 insertText: kw,
+                                 range: range
+                              });
+                           });
+                        }
+
+                        return { suggestions: suggestions };
+                     }
+                  });
+               }
+            };
+   </script>
+
+   <!-- ========================================== -->
+   <!-- 4. GLOBAL KEYBOARD SHORTCUTS               -->
+   <!-- ========================================== -->
+   <script src="_content/DbManagerPro.Presentation/js/shortcuts.js"></script>
+</body>
+</html>

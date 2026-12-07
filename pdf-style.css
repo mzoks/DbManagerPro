@@ -1,0 +1,104 @@
+@charset "UTF-8";
+
+body {
+   font-family: 'Segoe UI', Arial, sans-serif;
+   font-size: 10pt;
+   line-height: 1.5;
+   color: #24292e;
+   margin: 20px;
+}
+
+/* Naslovi projekata (Assembly) */
+h1 {
+   color: #0366d6;
+   border-bottom: 2px solid #0366d6;
+   padding-bottom: 6px;
+   margin-top: 30px;
+   page-break-before: always;
+}
+
+   h1:first-of-type {
+      page-break-before: avoid;
+   }
+
+/* Naslovi Namespace-a i Klasa */
+h2 {
+   color: #1b2836;
+   border-bottom: 1px solid #d1d5da;
+   padding-bottom: 4px;
+   margin-top: 25px;
+   page-break-after: avoid;
+}
+
+h3 {
+   color: #0366d6;
+   margin-top: 18px;
+   margin-bottom: 6px;
+   page-break-after: avoid;
+}
+
+h4 {
+   color: #444;
+   margin-top: 12px;
+   margin-bottom: 4px;
+   page-break-after: avoid;
+}
+
+/* Rješava problem sa scrollbar-ovima u blokovima koda */
+pre {
+   background-color: #f6f8fa;
+   border: 1px solid #e1e4e8;
+   border-left: 3px solid #0366d6;
+   border-radius: 4px;
+   padding: 8px 12px;
+   white-space: pre-wrap; /* Prelama duge linije u novi red */
+   word-wrap: break-word; /* Sprečava horizontalni scrollbar */
+   overflow-x: hidden;
+   font-family: Consolas, 'Courier New', monospace;
+   font-size: 8.5pt;
+   page-break-inside: avoid;
+}
+
+code {
+   background-color: #f3f4f6;
+   padding: 1px 4px;
+   border-radius: 3px;
+   font-family: Consolas, 'Courier New', monospace;
+   font-size: 9pt;
+}
+
+/* Uređivanje Sadržaja (TOC) na početku */
+#TOC {
+   background-color: #f8f9fa;
+   border: 1px solid #e1e4e8;
+   padding: 15px 25px;
+   border-radius: 6px;
+   margin-bottom: 30px;
+   page-break-after: always;
+}
+
+#TOC ul {
+   list-style-type: none;
+   padding-left: 18px;
+   margin: 4px 0;
+}
+
+#TOC > ul {
+   padding-left: 0;
+   font-weight: bold;
+}
+
+#TOC > ul > li {
+   margin-top: 10px;
+}
+
+#TOC > ul > li > ul {
+   font-weight: normal;
+   font-size: 9.5pt;
+}
+
+pre code {
+   white-space: pre-wrap !important;
+   word-break: break-all !important;
+}
+

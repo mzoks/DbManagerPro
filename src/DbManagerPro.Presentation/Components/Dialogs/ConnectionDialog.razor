@@ -1,0 +1,110 @@
+﻿@namespace DbManagerPro.Presentation.Components.Dialogs
+
+@using DbManagerPro.Domain.Enums
+@using MudBlazor
+
+<MudDialog>
+   <DialogContent>
+      <MudTextField @bind-Value="Connection.Name" Label="@Loc["ConnectionName"].Value" Required="true" Class="mb-3" />
+
+      <MudSelect T="DatabaseEnvironment" @bind-Value="Connection.Environment" Label="@Loc["Environment"].Value" Class="mb-3">
+         @foreach (DatabaseEnvironment env in Enum.GetValues<DatabaseEnvironment>())
+         {
+            <MudSelectItem T="DatabaseEnvironment" Value="@env">@env.ToString()</MudSelectItem>
+         }
+      </MudSelect>
+
+      <MudTabs ActivePanelIndex="@_activeTabIndex"
+               ActivePanelIndexChanged="OnTabChanged"
+               Elevation="2"
+               Rounded="true"
+               ApplyEffectsToContainer="true"
+               PanelClass="pa-4 mt-4">
+
+         <!-- TAB 1: VISUAL CONNECTION BUILDER -->
+         <MudTabPanel Text="@Loc["VisualBuilder"].Value">
+
+            <!-- 1. Server Selection -->
+            <div class="d-flex align-center mb-3">
+               <MudAutocomplete T="string"
+                                @bind-Value="_serverName"
+                                SearchFunc="@SearchServersAsync"
+                                Label="@Loc["ServerDataSource"].Value"
+                                Required="true"
+                                ResetValueOnEmptyText="false"
+                                Class="flex-grow-1"
+                                MaxItems="20"
+                                CoerceText="true"
+                                CoerceValue="true"
+                                Placeholder="@Loc["SelectOrTypeServer"].Value" />
+
+               <MudTooltip Text="@Loc["LoadLocalServersTip"].Value">
+                  <MudIconButton Icon="@Icons.Material.Filled.Computer" OnClick="LoadLocalServersAsync" Color="Color.Primary" Class="ml-2" />
+               </MudTooltip>
+
+               <MudTooltip Text="@Loc["ScanNetworkTip"].Value">
+                  <MudIconButton Icon="@Icons.Material.Filled.NetworkWifi" OnClick="ScanNetworkServersAsync" Color="Color.Secondary" Class="ml-1" Disabled="@_isScanning" />
+               </MudTooltip>
+            </div>
+
+            <!-- 2. Authentication -->
+            <MudSwitch @bind-Value="_useWindowsAuth" Label="@Loc["WindowsAuth"].Value" Color="Color.Primary" Class="mb-3" />
+
+            @if (!_useWindowsAuth)
+            {
+               <MudTextField @bind-Value="_username" Label="@Loc["UsernameUserId"].Value" Class="mb-3" />
+               <MudTextField @bind-Value="_password" Label="@Loc["PasswordPwd"].Value" InputType="InputType.Password" Class="mb-3" />
+            }
+
+            <!-- 3. Database Selection -->
+            <div class="d-flex align-center mb-3">
+               <MudSelect T="string"
+                          @bind-Value="_databaseName"
+                          Label="@Loc["DatabaseInitialCatalog"].Value"
+                          Class="flex-grow-1"
+                          Placeholder="@Loc["SelectDatabaseOptional"].Value">
+                  <MudSelectItem Value="@(string.Empty)"><em>@Loc["ConnectToMaster"].Value</em></MudSelectItem>
+                  @foreach (var db in _availableDatabases)
+                  {
+                     <MudSelectItem Value="@db">@db</MudSelectItem>
+                  }
+               </MudSelect>
+
+               <MudTooltip Text="@Loc["LoadDatabasesTip"].Value">
+                  <MudIconButton Icon="@Icons.Material.Filled.Refresh" OnClick="LoadDatabasesAsync" Color="Color.Tertiary" Class="ml-2" Disabled="@_isLoadingDatabases" />
+               </MudTooltip>
+            </div>
+
+            <!-- 4. Additional Connection Options -->
+            <MudSwitch @bind-Value="_trustServerCertificate" Label="@Loc["TrustServerCertificate"].Value" Color="Color.Info" Class="mb-3" />
+            <MudSwitch @bind-Value="_multipleActiveResultSets" Label="@Loc["Mars"].Value" Color="Color.Info" Class="mb-3" />
+
+         </MudTabPanel>
+
+         <!-- TAB 2: RAW CONNECTION STRING EDITOR -->
+         <MudTabPanel Text="@Loc["RawString"].Value">
+            <MudText Typo="Typo.caption" Color="Color.Error">@Loc["RawStringWarning"]</MudText>
+            <MudTextField @bind-Value="Connection.ConnectionString" Label="@Loc["ConnectionString"].Value" Required="true" Lines="5" Class="mb-3" Immediate="true" />
+            <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="@(() => ParseConnectionString(showNotification: true))" Size="Size.Small">
+               @Loc["ParseToVisualBuilder"]
+            </MudButton>
+         </MudTabPanel>
+      </MudTabs>
+
+   </DialogContent>
+   <DialogActions>
+      <MudButton OnClick="Cancel">@Loc["Cancel"]</MudButton>
+      <MudButton Color="Color.Info" OnClick="TestConnectionAsync" Disabled="@_isTesting">
+         @if (_isTesting)
+         {
+            <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
+            <span>@Loc["Testing"]</span>
+         }
+         else
+         {
+            <span>@Loc["Test"]</span>
+         }
+      </MudButton>
+      <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="SubmitAsync">@Loc["Save"]</MudButton>
+   </DialogActions>
+</MudDialog>

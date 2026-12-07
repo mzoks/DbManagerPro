@@ -1,0 +1,82 @@
+﻿@namespace DbManagerPro.Presentation.Components.Workspace
+
+<MudDialog>
+   <TitleContent>
+      <div class="d-flex align-center gap-2">
+         <div class="d-flex align-center justify-center rounded pa-1"
+              style="background-color: rgba(var(--mud-palette-primary-rgb), 0.14);">
+            <MudIcon Icon="@Icons.Material.Filled.Storage" Color="Color.Primary" Size="Size.Small" />
+         </div>
+         <MudText Typo="Typo.h6" Style="font-weight: 600;">DbManager Pro</MudText>
+         <MudChip T="string"
+                  Size="Size.Small"
+                  Variant="Variant.Outlined"
+                  Color="Color.Default"
+                  Style="height: 20px; font-size: 0.72rem; margin-left: 4px;">
+            v@(AppVersion)
+         </MudChip>
+      </div>
+   </TitleContent>
+
+   <DialogContent>
+      <div class="d-flex flex-column gap-3 pt-1">
+         <MudText Typo="Typo.body2" Style="color: var(--mud-palette-text-secondary); line-height: 1.5;">
+            @T("AboutDescription", "Modern Windows desktop Microsoft SQL Server (MSSQL) management studio and bidirectional Visual Query Editor.")
+         </MudText>
+
+         <div class="d-flex flex-column gap-2 pa-3 rounded"
+              style="background-color: var(--mud-palette-background); border: 1px solid var(--mud-palette-lines-default); font-size: 0.85rem;">
+            <div class="d-flex justify-space-between align-center">
+               <span style="color: var(--mud-palette-text-secondary);">@T("Version", "Version"):</span>
+               <span style="color: var(--mud-palette-text-primary); font-weight: 600;">v@(AppVersion)</span>
+            </div>
+            <div class="d-flex justify-space-between align-center">
+               <span style="color: var(--mud-palette-text-secondary);">@T("Runtime", "Runtime"):</span>
+               <span style="color: var(--mud-palette-text-primary);">@RuntimeVersion</span>
+            </div>
+            <div class="d-flex justify-space-between align-center">
+               <span style="color: var(--mud-palette-text-secondary);">@T("Author", "Author"):</span>
+               <span style="color: var(--mud-palette-text-primary);">Zoran Malinović (mzoks@msn.com)</span>
+            </div>
+            <div class="d-flex justify-space-between align-center">
+               <span style="color: var(--mud-palette-text-secondary);">@T("License", "License"):</span>
+               <MudLink OnClick="@(() => OpenUrl(LicenseUrl))"
+                        Color="Color.Default"
+                        Underline="Underline.Always"
+                        Typo="Typo.body2"
+                        Style="cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
+                  <span>PolyForm Noncommercial 1.0.0</span>
+                  <MudIcon Icon="@Icons.Material.Filled.OpenInNew" Style="font-size: 0.85rem; opacity: 0.75;" />
+               </MudLink>
+            </div>
+         </div>
+
+         <div class="d-flex align-start gap-2 pa-3 rounded"
+              style="background-color: var(--mud-palette-background); border: 1px solid var(--mud-palette-lines-default);">
+            <MudIcon Icon="@Icons.Material.Outlined.Info"
+                     Size="Size.Small"
+                     Style="color: var(--mud-palette-text-secondary); margin-top: 2px;" />
+            <MudText Typo="Typo.caption" Style="color: var(--mud-palette-text-secondary); line-height: 1.45;">
+               @T("AboutLicenseNotice", "Free for personal, educational, and noncommercial use. For commercial licensing, contact the author.")
+            </MudText>
+         </div>
+      </div>
+   </DialogContent>
+
+   <DialogActions>
+      <MudButton Variant="Variant.Outlined"
+                 Color="Color.Default"
+                 Size="Size.Small"
+                 StartIcon="@Icons.Material.Filled.Code"
+                 OnClick="@(() => OpenUrl(GitHubRepoUrl))">
+         GitHub
+      </MudButton>
+      <MudSpacer />
+      <MudButton Variant="Variant.Filled"
+                 Color="Color.Primary"
+                 Size="Size.Small"
+                 OnClick="Close">
+         OK
+      </MudButton>
+   </DialogActions>
+</MudDialog>

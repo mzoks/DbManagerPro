@@ -1,0 +1,112 @@
+﻿@namespace DbManagerPro.Presentation.Components.Workspace.VqeTabs
+
+@using DbManagerPro.Domain.Entities.QueryBuilder
+@using DbManagerPro.Presentation.Resources
+@using Microsoft.Extensions.Localization
+@using MudBlazor
+
+@inject IStringLocalizer<AppResources> Loc
+
+<div class="d-flex flex-column" style="height: 100%; width: 100%; overflow: hidden;">
+
+   <!-- ========================================== -->
+   <!-- UNIVERSAL HEADER (Title + Add Button)      -->
+   <!-- ========================================== -->
+   <div class="panel-header d-flex flex-row align-center" style="height: 32px; min-height: 32px; box-sizing: border-box; overflow: hidden; white-space: nowrap; flex-shrink: 0; padding-right: 8px;">
+
+      <!-- Panel Title -->
+      <MudIcon Icon="@Icons.Material.Filled.FilterAlt" Class="mr-2" Size="Size.Small" />
+      <span class="panel-header-title mr-4" style="font-weight: 600;">@Loc["WhereFilters"]</span>
+
+      <MudSpacer />
+
+      <!-- Button moved to header to save space -->
+      <MudButton Variant="Variant.Text" Size="Size.Small" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="HandleAddConditionAsync" Style="padding: 0px 8px; min-width: auto; height: 24px; text-transform: none;">
+         @Loc["AddCondition"]
+      </MudButton>
+   </div>
+
+   <!-- ========================================== -->
+   <!-- MAIN WORKSPACE (Table or empty state)      -->
+   <!-- ========================================== -->
+   @if (ActiveQuery.WhereConditions == null || ActiveQuery.WhereConditions.Count == 0)
+   {
+      <div class="d-flex justify-center align-center" style="flex: 1;">
+         <span class="mud-text-secondary" style="font-size: 0.85rem; font-style: italic;">
+            @Loc["NoFiltersDefinedClickAdd"]
+         </span>
+      </div>
+   }
+   else
+   {
+      <div style="flex: 1; overflow: hidden; position: relative;">
+         <MudTable Items="@ActiveQuery.WhereConditions" T="WhereNode" Class="designer-table" Dense="true" Hover="true" Elevation="0" Outlined="true" FixedHeader="true" Height="100%">
+            <HeaderContent>
+               <MudTh>@Loc["Logic"]</MudTh>
+               <MudTh>@Loc["TableAlias"]</MudTh>
+               <MudTh>@Loc["Column"]</MudTh>
+               <MudTh>@Loc["Operator"]</MudTh>
+               <MudTh>@Loc["Value"]</MudTh>
+               <MudTh></MudTh>
+            </HeaderContent>
+            <RowTemplate Context="whereCtx">
+               <!-- LOGIC (AND/OR) -->
+               <MudTd>
+                  @if (ActiveQuery.WhereConditions.IndexOf(whereCtx) > 0)
+                  {
+                     <MudSelect T="string" Value="whereCtx.LogicOperator" ValueChanged="@(async (string v) => { whereCtx.LogicOperator = v; await NotifyQueryChangedAsync(); })" Variant="Variant.Text" Underline="false" Margin="Margin.Dense" Dense="true">
+                        <MudSelectItem Value="@("AND")">AND</MudSelectItem>
+                        <MudSelectItem Value="@("OR")">OR</MudSelectItem>
+                     </MudSelect>
+                  }
+                  else
+                  {
+                     <span class="mud-text-secondary" style="font-weight: 600; padding-left: 8px; font-size: 0.75rem;">WHERE</span>
+                  }
+               </MudTd>
+
+               <!-- TABLE -->
+               <MudTd>
+                  <MudSelect T="string" Value="whereCtx.TableName" ValueChanged="@(async (string v) => { whereCtx.TableName = v; await NotifyQueryChangedAsync(); })" Variant="Variant.Text" Underline="false" Margin="Margin.Dense" Dense="true">
+                     @foreach (var table in ActiveAvailableTables)
+                     {
+                        <MudSelectItem Value="@table">@table</MudSelectItem>
+                     }
+                  </MudSelect>
+               </MudTd>
+
+               <!-- COLUMN -->
+               <MudTd>
+                  <MudTextField Value="whereCtx.ColumnName" ValueChanged="@(async (string v) => { whereCtx.ColumnName = v; await NotifyQueryChangedAsync(); })" Placeholder="@Loc["ColumnName"].Value" Variant="Variant.Text" Underline="false" Margin="Margin.Dense" Dense="true" />
+               </MudTd>
+
+               <!-- OPERATOR -->
+               <MudTd>
+                  <MudSelect T="string" Value="whereCtx.ConditionOperator" ValueChanged="@(async (string v) => { whereCtx.ConditionOperator = v; await NotifyQueryChangedAsync(); })" Variant="Variant.Text" Underline="false" Margin="Margin.Dense" Dense="true">
+                     <MudSelectItem Value="@("=")">@Loc["Equals"]</MudSelectItem>
+                     <MudSelectItem Value="@("<>")">@Loc["NotEquals"]</MudSelectItem>
+                     <MudSelectItem Value="@(">")">@Loc["GreaterThan"]</MudSelectItem>
+                     <MudSelectItem Value="@("<")">@Loc["LessThan"]</MudSelectItem>
+                     <MudSelectItem Value="@("LIKE")">LIKE</MudSelectItem>
+                     <MudSelectItem Value="@("IS NULL")">IS NULL</MudSelectItem>
+                     <MudSelectItem Value="@("IS NOT NULL")">IS NOT NULL</MudSelectItem>
+                  </MudSelect>
+               </MudTd>
+
+               <!-- VALUE -->
+               <MudTd>
+                  @if (whereCtx.ConditionOperator != "IS NULL" && whereCtx.ConditionOperator != "IS NOT NULL")
+                  {
+                     <MudTextField Value="whereCtx.Value" ValueChanged="@(async (string v) => { whereCtx.Value = v; await NotifyQueryChangedAsync(); })" Placeholder="@Loc["Value"].Value" Variant="Variant.Text" Underline="false" Margin="Margin.Dense" Dense="true" />
+                  }
+               </MudTd>
+
+               <!-- DELETE -->
+               <MudTd Style="text-align: center;">
+                  <MudIconButton Icon="@Icons.Material.Filled.Close" Color="Color.Default" Size="Size.Small" Style="opacity: 0.5;" OnClick="@(() => HandleRemoveConditionAsync(whereCtx))" />
+               </MudTd>
+            </RowTemplate>
+         </MudTable>
+      </div>
+   }
+</div>

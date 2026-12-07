@@ -1,0 +1,262 @@
+﻿/* ==========================================
+   1. OSNOVNI LAYOUT (Base IDE Layout)
+   ========================================== */
+.ide-layout {
+   display: flex;
+   flex-direction: column;
+   height: 100vh; /* Promijenjeno na 100vh jer smo ukinuli glavnu AppBar traku */
+   width: 100vw;
+   overflow: hidden;
+   background-color: var(--mud-palette-background);
+}
+
+.ide-main {
+   display: flex;
+   flex: 1;
+   overflow: hidden;
+}
+
+/* ==========================================
+   2. PANELI (Panels)
+   ========================================== */
+.ide-panel-center {
+   display: flex;
+   flex-direction: column;
+   flex: 1; /* Centralni panel popunjava preostali prostor između L i D panela */
+   height: 100%;
+   overflow: hidden;
+}
+
+.ide-panel-left {
+   display: flex;
+   flex-direction: column;
+   overflow: hidden;
+   background-color: var(--mud-palette-surface);
+   min-width: 150px;
+   max-width: 600px;
+}
+
+.ide-panel-right {
+   display: flex;
+   flex-direction: column;
+   overflow: auto;
+   background-color: var(--mud-palette-surface);
+   min-width: 150px;
+   max-width: 600px;
+}
+
+.ide-panel-top {
+   display: flex;
+   flex-direction: column;
+   overflow: hidden;
+   background-color: var(--mud-palette-surface);
+   min-height: 100px; /* Smanjen minimum da dozvoli bolje uvlačenje */
+}
+
+.ide-panel-bottom {
+   display: flex;
+   flex-direction: column;
+   overflow: hidden; /* Skrol ide na child elemente (tabelu), a ne na cijeli kontejner */
+   background-color: var(--mud-palette-surface);
+   min-height: 100px;
+}
+
+/* ==========================================
+   3. RAZDJELNICI SA RUČICAMA (Splitters & Grips)
+   ========================================== */
+
+/* VERTIKALNI RAZDJELNIK I RUČICA */
+.resizer-vertical {
+   width: 8px; /* Malo šire za lakše hvatanje */
+   flex-shrink: 0;
+   background-color: rgba(var(--mud-palette-lines-default-rgb), 0.5);
+   cursor: col-resize;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   transition: background-color 0.2s ease-in-out;
+   z-index: 10;
+}
+
+   .resizer-vertical.is-collapsed {
+      cursor: pointer; /* Kad je panel uvučen, gubi se col-resize kursor */
+   }
+
+/* Elegantna ručica za vertikalni razdjelnik */
+.resizer-grip-vertical {
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   justify-content: center;
+   background-color: var(--mud-palette-surface);
+   border: 1px solid var(--mud-palette-lines-default);
+   border-radius: 12px;
+   width: 18px;
+   height: 36px;
+   box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+   transition: border-color 0.2s ease;
+   cursor: pointer;
+}
+
+.resizer-vertical:hover,
+.is-dragging .resizer-vertical {
+   background-color: var(--mud-palette-primary);
+}
+
+   .resizer-vertical:hover .resizer-grip-vertical {
+      border-color: var(--mud-palette-primary);
+   }
+
+.resizer-grip-vertical:hover {
+   background-color: rgba(var(--mud-palette-primary-rgb), 0.1);
+}
+
+.resizer-grip-vertical ::deep .mud-icon-root {
+   font-size: 1.3rem;
+   color: var(--mud-palette-text-secondary);
+   transition: color 0.2s;
+}
+
+.resizer-grip-vertical:hover ::deep .mud-icon-root {
+   color: var(--mud-palette-primary) !important;
+}
+
+/* HORIZONTALNI RAZDJELNIK I RUČICA */
+.resizer-horizontal {
+   height: 8px; /* Malo više za lakše hvatanje */
+   flex-shrink: 0;
+   background-color: rgba(var(--mud-palette-lines-default-rgb), 0.5);
+   cursor: row-resize;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   transition: background-color 0.2s ease-in-out;
+   z-index: 10;
+}
+
+/* Elegantna dvostruka ručica (Split Grip) na horizontalnom razdjelniku */
+.resizer-grip-split {
+   display: flex;
+   flex-direction: row;
+   align-items: center;
+   background-color: var(--mud-palette-surface);
+   border: 1px solid var(--mud-palette-lines-default);
+   border-radius: 12px;
+   height: 18px;
+   overflow: hidden;
+   box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+   transition: border-color 0.2s ease;
+}
+
+.resizer-horizontal:hover .resizer-grip-split {
+   border-color: var(--mud-palette-primary);
+}
+
+.grip-half {
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   width: 24px;
+   height: 100%;
+   cursor: pointer;
+   background-color: transparent;
+   transition: background-color 0.2s;
+}
+
+   .grip-half:hover {
+      background-color: rgba(var(--mud-palette-primary-rgb), 0.1);
+   }
+
+   .grip-half ::deep .mud-icon-root {
+      font-size: 1.3rem;
+      color: var(--mud-palette-text-secondary);
+      transition: color 0.2s;
+   }
+
+   .grip-half:hover ::deep .mud-icon-root {
+      color: var(--mud-palette-primary) !important;
+   }
+
+/* ==========================================
+   4. UI KOMPONENTE (Toolbar & Statusbar)
+   ========================================== */
+.ide-toolbar {
+   flex: 0 0 auto;
+   z-index: 10;
+}
+
+.ide-statusbar {
+   display: flex;
+   align-items: center;
+   flex: 0 0 28px; /* Malo uže za moderniji izgled */
+   padding: 0 16px;
+   font-size: 12px;
+   background-color: var(--mud-palette-primary);
+   color: white;
+   z-index: 10;
+}
+
+/* ==========================================
+   5. MONACO EDITOR OVERRIDES
+   ========================================== */
+::deep .monaco-editor,
+::deep .monaco-editor .view-lines,
+::deep .monaco-editor .view-line {
+   line-height: normal !important;
+   text-align: left !important;
+}
+
+::deep #sql-editor {
+   width: 100% !important;
+   height: 100% !important;
+   text-align: left;
+}
+
+/* ==========================================
+   6. SKRIVANJE MUDBLAZOR TABOVA
+   ========================================== */
+
+/* 1. Totalno uklanjanje trake sa nazivima tabova */
+.ide-panel-top ::deep .mud-tabs-toolbar,
+.ide-panel-top ::deep .mud-tabs-tabbar {
+   display: none !important;
+}
+
+/* 2. Popravak flexbox lanca (KLJUČNO ZA MONACO EDITOR) 
+   Ovo osigurava da sadržaj taba preuzme 100% oslobođenog prostora */
+.ide-panel-top ::deep .mud-tabs-panels {
+   height: 100% !important;
+   display: flex !important;
+   flex-direction: column !important;
+   flex: 1 !important;
+   position: relative !important;
+}
+
+.ide-panel-top ::deep .mud-tab-panel {
+   height: 100% !important;
+   width: 100% !important;
+   flex: 1 !important;
+   display: flex !important;
+   flex-direction: column !important;
+}
+
+   /* 3. Sakrivanje neaktivnih panela kako se ne bi preklapali u pozadini */
+   .ide-panel-top ::deep .mud-tab-panel:not(.mud-tab-panel-active) {
+      display: none !important;
+   }
+
+/* ==========================================
+   7. STATE MODIFIERS (Dragging)
+   ========================================== */
+.ide-layout.is-dragging {
+   user-select: none;
+   /* Cursor se ne preklapa sa child elementima */
+}
+
+   /* Sprečava da iframes ili tabele 'ukradu' pokazivač miša tokom povlačenja */
+   .ide-layout.is-dragging .ide-panel-top,
+   .ide-layout.is-dragging .ide-panel-bottom,
+   .ide-layout.is-dragging .ide-panel-left,
+   .ide-layout.is-dragging .ide-panel-right {
+      pointer-events: none;
+   }

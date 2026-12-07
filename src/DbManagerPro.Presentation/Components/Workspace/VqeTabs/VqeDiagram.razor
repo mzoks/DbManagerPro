@@ -1,0 +1,564 @@
+﻿@namespace DbManagerPro.Presentation.Components.Workspace.VqeTabs
+@using System.Globalization
+@using DbManagerPro.Domain.Entities
+@using DbManagerPro.Domain.Entities.QueryBuilder
+@using DbManagerPro.Domain.Enums
+@using DbManagerPro.Presentation.Models
+@using DbManagerPro.Presentation.Resources
+@using Microsoft.Extensions.Localization
+
+@inject IStringLocalizer<AppResources> Loc
+
+<div class="visual-sql-container @(_isFullscreen ? "diagram-fullscreen" : "")">
+
+   <!-- ========================================== -->
+   <!-- 1.1 TABLE CONTEXT MENU (RIGHT CLICK)       -->
+   <!-- ========================================== -->
+   @if (_showTableContextMenu)
+   {
+      <div class="context-menu-overlay" @onpointerdown="HideTableContextMenu" @oncontextmenu="HideTableContextMenu" @oncontextmenu:preventDefault="true"></div>
+
+      <MudPaper Class="custom-context-menu" Elevation="8" Style="@($"top: {_tableMenuY}px; left: {_tableMenuX}px;")">
+         <div class="menu-item" @onclick="HandleSelectAllColumns">
+            <MudIcon Icon="@Icons.Material.Filled.Checklist" Size="Size.Small" Class="mr-2" /> @Loc["SelectAllColumns"]
+         </div>
+         <div class="menu-item" @onclick="HandleDeselectAllColumns">
+            <MudIcon Icon="@Icons.Material.Filled.CheckBoxOutlineBlank" Size="Size.Small" Class="mr-2" /> @Loc["DeselectAll"]
+         </div>
+
+         <MudDivider Class="my-1" />
+
+         <div class="menu-item" style="color: var(--mud-palette-error);" @onclick="HandleRemoveTable">
+            <MudIcon Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" Class="mr-2" /> @Loc["RemoveTable"]
+         </div>
+      </MudPaper>
+   }
+
+   <!-- ========================================== -->
+   <!-- 1.2 RELATIONSHIP CONTEXT MENU (JOIN)       -->
+   <!-- ========================================== -->
+   @if (_showJoinContextMenu)
+   {
+      <div class="context-menu-overlay" @onpointerdown="HideJoinContextMenu" @oncontextmenu="HideJoinContextMenu" @oncontextmenu:preventDefault="true"></div>
+
+      <MudPaper Class="custom-context-menu" Elevation="8" Style="@($"top: {_joinMenuY}px; left: {_joinMenuX}px;")">
+         <MudText Typo="Typo.caption" Class="px-3 py-1 mud-text-secondary d-block">@Loc["JoinType"]</MudText>
+         <MudDivider Class="mb-1" />
+
+         <div class="menu-item" style="@(_contextMenuJoin?.JoinType == JoinType.Inner ? "font-weight:bold; color:var(--mud-palette-primary);" : "")" @onclick="() => HandleContextMenuUpdateJoin(JoinType.Inner)">
+            <MudIcon Icon="@Icons.Material.Filled.Link" Size="Size.Small" Class="mr-2" /> Inner Join
+         </div>
+         <div class="menu-item" style="@(_contextMenuJoin?.JoinType == JoinType.Left ? "font-weight:bold; color:var(--mud-palette-primary);" : "")" @onclick="() => HandleContextMenuUpdateJoin(JoinType.Left)">
+            <MudIcon Icon="@Icons.Material.Filled.FormatTextdirectionLToR" Size="Size.Small" Class="mr-2" /> Left Join
+         </div>
+         <div class="menu-item" style="@(_contextMenuJoin?.JoinType == JoinType.Right ? "font-weight:bold; color:var(--mud-palette-primary);" : "")" @onclick="() => HandleContextMenuUpdateJoin(JoinType.Right)">
+            <MudIcon Icon="@Icons.Material.Filled.FormatTextdirectionRToL" Size="Size.Small" Class="mr-2" /> Right Join
+         </div>
+
+         <MudDivider Class="my-1" />
+
+         <div class="menu-item" style="color: var(--mud-palette-error);" @onclick="HandleContextMenuDeleteJoin">
+            <MudIcon Icon="@Icons.Material.Filled.LinkOff" Size="Size.Small" Color="Color.Error" Class="mr-2" /> @Loc["DeleteRelationship"]
+         </div>
+      </MudPaper>
+   }
+
+   <!-- ========================================== -->
+   <!-- 2. UNIVERSAL PANEL HEADER                  -->
+   <!-- ========================================== -->
+   <div class="panel-header">
+      <MudIcon Icon="@Icons.Material.Filled.Schema" Class="mr-2" Size="Size.Small" />
+      <span class="panel-header-title mr-4">@Loc["VisualDiagram"]</span>
+
+      <MudSpacer />
+
+      <span class="mud-text-secondary" style="font-size: 0.75rem;">
+         @Loc["IncludedTablesColon"] @(ActiveQuery?.SelectColumns?.Select(c => c.TableName).Distinct().Count() ?? 0)
+      </span>
+   </div>
+
+   <!-- ========================================== -->
+   <!-- 3. MAIN WORKSPACE (Canvas and Panel Wrap)  -->
+   <!-- ========================================== -->
+   <div class="d-flex" style="flex: 1; overflow: hidden; position: relative; width: 100%;">
+
+      <div class="canvas-area" @ref="canvasElement" style="flex: 1;"
+           @onpointermove="HandlePointerMove"
+           @onpointerup="HandlePointerUp"
+           @onpointerleave="HandlePointerUp"
+           @onpointercancel="HandlePointerUp"
+           @ondrop="HandleExternalDrop"
+           @ondragover:preventDefault="true"
+           @ondragenter:preventDefault="true">
+
+         <!-- PERSISTENT GLASS PANE - Toggled via CSS to avoid pointer capture bugs -->
+         <div class="drag-glass-pane"
+              style="display: @(_dragManager.IsDraggingState ? "block" : "none");"
+              @onpointermove="HandlePointerMove"
+              @onpointerup="HandlePointerUp"
+              @onpointercancel="HandlePointerUp"></div>
+
+         <!-- ========================================== -->
+         <!-- 4. ZOOM CONTAINER                          -->
+         <!-- ========================================== -->
+         <div class="zoom-layer" style="transform: scale(@_zoomLevel.ToString(CultureInfo.InvariantCulture)); transform-origin: top left; width: 4000px; height: 4000px;">
+
+            <!-- 4.1 RELATIONSHIPS (SVG Lines) -->
+            <svg class="relationship-layer">
+               <defs>
+                  <marker id="pk-marker" markerWidth="14" markerHeight="14" refX="7" refY="7" orient="auto">
+                     <path d="M 0 7 L 7 0 L 14 7 L 7 14 Z" fill="#ffb300" stroke="#333" stroke-width="1.5" />
+                  </marker>
+                  <marker id="fk-marker" markerWidth="12" markerHeight="12" refX="6" refY="6" orient="auto">
+                     <circle cx="6" cy="6" r="4.5" fill="#42a5f5" stroke="#333" stroke-width="1.5" />
+                  </marker>
+                  <marker id="default-marker" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto">
+                     <rect x="2.5" y="2.5" width="5" height="5" fill="#9e9e9e" />
+                  </marker>
+               </defs>
+
+               @for (int i = 0; i < _visualRelationships.Count; i++)
+               {
+                  var rel = _visualRelationships[i];
+                  <path d="@GetOrthogonalPath(rel, i)"
+                        stroke="@GetJoinColor(rel.JoinType)"
+                        stroke-dasharray="@GetJoinDashArray(rel.JoinType)"
+                        stroke-width="2.5"
+                        fill="none"
+                        class="join-line"
+                        marker-start="@GetMarkerForColumn(rel.SourceTableId, rel.SourceColumnName)"
+                        marker-end="@GetMarkerForColumn(rel.TargetTableId, rel.TargetColumnName)"
+                        @onpointerdown="() => OnJoinClicked(rel)"
+                        @onpointerdown:stopPropagation="true"
+                        @oncontextmenu="(e) => ShowJoinContextMenu(e, rel)"
+                        @oncontextmenu:preventDefault="true"
+                        @oncontextmenu:stopPropagation="true">
+                     <title>@($"{rel.SourceTableId}.{rel.SourceColumnName} ⟷ {rel.TargetTableId}.{rel.TargetColumnName} ({rel.JoinType})")</title>
+                  </path>
+               }
+            </svg>
+
+            <!-- 4.3 TABLES AND SUBQUERIES -->
+            @foreach (var table in _visualTables)
+            {
+               <MudPaper @key="table.Id" Class="@(table.IsSubquery ? "table-card subquery-node" : "table-card")" Elevation="4"
+                         Style="@($"left:{table.Position.X.ToString(CultureInfo.InvariantCulture)}px; top:{table.Position.Y.ToString(CultureInfo.InvariantCulture)}px; width:{table.Size.Width.ToString(CultureInfo.InvariantCulture)}px; " + (_currentViewMode == TableViewMode.Full ? $"height:{table.Size.Height.ToString(CultureInfo.InvariantCulture)}px;" : "height:auto; min-height:40px;"))">
+
+                  <!-- Table Header -->
+                  <div class="@(table.IsSubquery ? "table-header subquery-header" : "table-header mud-theme-primary")" style="cursor: move; user-select: none;"
+                       @onpointerdown="(e) => HandlePointerDown(e, table)"
+                       @onpointerdown:stopPropagation="true"
+                       @oncontextmenu="(e) => ShowTableContextMenu(e, table.Id)"
+                       @oncontextmenu:preventDefault="true">
+
+                     <!-- Title and Alias -->
+                     <div class="d-flex align-center" style="min-width: 120px; pointer-events: none;">
+                        @if (table.IsSubquery)
+                        {
+                           <MudIcon Icon="@Icons.Material.Filled.AccountTree" Size="Size.Small" Class="mr-2" />
+                           <span class="fw-bold">@Loc["SubqueryColon"] @table.Alias</span>
+                        }
+                        else
+                        {
+                           <span class="fw-bold">@table.Name</span>
+                           @if (!string.IsNullOrEmpty(table.Alias))
+                           {
+                              <span class="mud-text-secondary" style="font-size: 0.85em; margin-left: 6px; font-weight: 500;">(@table.Alias)</span>
+                           }
+                        }
+                     </div>
+
+                     <!-- Table-level indicators (Group/Having) -->
+                     <div class="d-flex gap-1" style="pointer-events: none;">
+                        @if (table.HasGrouping)
+                        {
+                           <MudChip T="string" Size="Size.Small" Color="Color.Secondary" Class="ma-0 px-1" Style="height: 18px; font-size: 0.55rem;">GROUP</MudChip>
+                        }
+                        @if (table.HasHaving)
+                        {
+                           <MudChip T="string" Size="Size.Small" Color="Color.Error" Class="ma-0 px-1" Style="height: 18px; font-size: 0.55rem;">HAVING</MudChip>
+                        }
+                     </div>
+                  </div>
+
+                  <!-- Table Body (Columns) -->
+                  @if (_currentViewMode != TableViewMode.Minimal)
+                  {
+                     <div class="table-columns" style="@(_currentViewMode == TableViewMode.Full ? $"height: {(table.Size.Height - 40).ToString(CultureInfo.InvariantCulture)}px;" : $"max-height: {(table.Size.Height - 40).ToString(CultureInfo.InvariantCulture)}px; height:auto;")">
+
+                        @foreach (var column in GetVisibleColumns(table))
+                        {
+                           if (_currentViewMode == TableViewMode.KeysOnly && !column.IsPrimaryKey && !column.IsForeignKey)
+                           {
+                              continue;
+                           }
+
+                           <div @key="column.Name" class="column-item @(column.IsSelected ? "column-selected" : "")"
+                                @onclick="() => OnColumnClicked(table, column)"
+                                @oncontextmenu="(e) => ShowContextMenu(e, table.Id, column.Name)"
+                                @oncontextmenu:preventDefault="true"
+                                @onpointerdown:stopPropagation="true"
+                                @onpointerup:stopPropagation="true">
+
+                              <!-- Independent click just for checkbox -->
+                              <div @onclick:stopPropagation="true">
+                                 <MudCheckBox Value="column.IsSelected" ValueChanged="@((bool val) => ToggleColumnSelection(table.Id, column))" Size="Size.Small" Color="Color.Primary" Dense="true" Class="mr-2" />
+                              </div>
+
+                              @if (column.IsPrimaryKey)
+                              {
+                                 <MudIcon Icon="@Icons.Material.Filled.Key" Size="Size.Small" Color="Color.Warning" Class="mr-1" Style="font-size: 1rem;" />
+                              }
+                              else if (column.IsForeignKey)
+                              {
+                                 <MudIcon Icon="@Icons.Material.Filled.VpnKey" Size="Size.Small" Color="Color.Info" Class="mr-1" Style="font-size: 1rem;" />
+                              }
+
+                              @if (column.IsAggregate)
+                              {
+                                 <MudIcon Icon="@Icons.Material.Filled.Functions" Size="Size.Small" Color="Color.Secondary" Class="mr-1" Style="font-size: 1rem;" title="@Loc["Aggregation"].Value" />
+                              }
+                              @if (column.IsGroupBy)
+                              {
+                                 <MudIcon Icon="@Icons.Material.Filled.ViewAgenda" Size="Size.Small" Color="Color.Info" Class="mr-1" Style="font-size: 1rem;" title="Group By" />
+                              }
+                              @if (column.HasHaving)
+                              {
+                                 <MudIcon Icon="@Icons.Material.Filled.FilterAlt" Size="Size.Small" Color="Color.Error" Class="mr-1" Style="font-size: 1rem;" title="@Loc["HavingCondition"].Value" />
+                              }
+
+                              <span class="@(column.IsSelected ? "fw-bold" : "")">@column.Name</span>
+
+                              @if (!string.IsNullOrWhiteSpace(column.Alias))
+                              {
+                                 <span class="ml-1" style="font-size: 0.7rem; font-style: italic; color: #1976d2;"><b>@column.Alias</b></span>
+                              }
+                              <span class="mud-text-secondary" style="font-size: 0.75em; margin-left: auto;">(@column.DataType)</span>
+                           </div>
+                        }
+                     </div>
+                  }
+
+                  <!-- Resize Handle at bottom of table -->
+                  @if (_currentViewMode == TableViewMode.Full)
+                  {
+                     <div class="resize-handle" @onpointerdown="(e) => HandleResizeStart(e, table)" @onpointerdown:stopPropagation="true" @onpointerdown:preventDefault="true"></div>
+                  }
+               </MudPaper>
+            }
+
+            <!-- 4.4 RECURSIVE CONTAINERS (Subqueries) -->
+            @if (ActiveQuery?.Subqueries != null && ActiveQuery.Subqueries.Any())
+            {
+               @foreach (var kvp in ActiveQuery.Subqueries)
+               {
+                  if (_containerStates.TryGetValue(kvp.Key, out var state))
+                  {
+                     <div @key="kvp.Key" class="subquery-dashed-container"
+                          style="left: @(state.X.ToString(CultureInfo.InvariantCulture))px;
+                        top: @(state.Y.ToString(CultureInfo.InvariantCulture))px;
+                        width: @(state.Width.ToString(CultureInfo.InvariantCulture))px;
+                        height: @(state.Height.ToString(CultureInfo.InvariantCulture))px;">
+
+                        <div class="subquery-container-header" @onpointerdown="(e) => HandleContainerDown(e, kvp.Key)" @onpointerdown:preventDefault="true">
+                           <MudIcon Icon="@Icons.Material.Filled.DataObject" Size="Size.Small" Class="mr-2" />
+                           @Loc["SubqueryDefinitionColon"] <b>@kvp.Key</b>
+                        </div>
+
+                        <div class="subquery-container-body">
+                           <VqeDiagram Query="kvp.Value" IsRootDiagram="false" FetchColumnsAsync="FetchColumnsAsync" OnDiagramChanged="HandleChildDiagramChangedAsync" />
+                        </div>
+
+                        <div class="resize-handle" style="background: linear-gradient(135deg, transparent 50%, #64b5f6 50%); z-index: 9999;"
+                             @onpointerdown="(e) => HandleContainerResizeStart(e, kvp.Key)" @onpointerdown:stopPropagation="true" @onpointerdown:preventDefault="true"></div>
+                     </div>
+                  }
+               }
+            }
+
+            <!-- 4.5 UNION CONTAINERS -->
+            @if (ActiveQuery?.SetOperations != null && ActiveQuery.SetOperations.Any())
+            {
+               @for (int i = 0; i < ActiveQuery.SetOperations.Count; i++)
+               {
+                  var index = i;
+                  var op = ActiveQuery.SetOperations[index];
+                  string stateKey = $"Union_{index}";
+
+                  if (!_containerStates.TryGetValue(stateKey, out var state))
+                  {
+                     state = new VisualContainerState { X = 600, Y = 100 + (index * 400), Width = 450, Height = 350 };
+                     _containerStates[stateKey] = state;
+                  }
+
+                  <div @key="stateKey" class="subquery-dashed-container"
+                       style="left: @(state.X.ToString(CultureInfo.InvariantCulture))px;
+                     top: @(state.Y.ToString(CultureInfo.InvariantCulture))px;
+                     width: @(state.Width.ToString(CultureInfo.InvariantCulture))px;
+                     height: @(state.Height.ToString(CultureInfo.InvariantCulture))px;
+                     border-color: #ab47bc; background-color: rgba(171, 71, 188, 0.03);">
+
+                     <div class="subquery-container-header" style="background-color: #f3e5f5; color: #4a148c; border-bottom-color: #ab47bc; cursor: move;"
+                          @onpointerdown="(e) => HandleContainerDown(e, stateKey)" @onpointerdown:preventDefault="true">
+
+                        <MudIcon Icon="@Icons.Material.Filled.Layers" Size="Size.Small" Class="mr-2" />
+                        <select class="union-select" @bind="op.OperationType" @bind:after="NotifyDiagramChangedAsync" @onpointerdown:stopPropagation="true">
+                           <option value="@SetOperationType.Union">UNION</option>
+                           <option value="@SetOperationType.UnionAll">UNION ALL</option>
+                           <option value="@SetOperationType.Except">EXCEPT</option>
+                           <option value="@SetOperationType.Intersect">INTERSECT</option>
+                        </select>
+
+                        <MudSpacer />
+                        <MudIconButton Icon="@Icons.Material.Filled.Close" Size="Size.Small" Color="Color.Error" OnClick="() => RemoveUnionAsync(op)" @onpointerdown:stopPropagation="true" title="@Loc["DeleteUnion"].Value" />
+                     </div>
+
+                     <div class="subquery-container-body">
+                        <VqeDiagram Query="op.Query" IsRootDiagram="false" FetchColumnsAsync="FetchColumnsAsync" OnDiagramChanged="HandleChildDiagramChangedAsync" />
+                     </div>
+
+                     <div class="resize-handle" style="background: linear-gradient(135deg, transparent 50%, #ab47bc 50%); z-index: 9999;"
+                          @onpointerdown="(e) => HandleContainerResizeStart(e, stateKey)" @onpointerdown:stopPropagation="true" @onpointerdown:preventDefault="true"></div>
+                  </div>
+               }
+            }
+         </div>
+      </div>
+   </div>
+</div>
+
+<style>
+   /* --- Base Layout --- */
+   .diagram-fullscreen {
+      position: fixed !important;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100vw !important;
+      height: 100vh !important;
+      z-index: 99999 !important;
+      background-color: var(--mud-palette-background-grey);
+   }
+
+   .visual-sql-container {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+   }
+
+   .canvas-area {
+      position: relative;
+      flex: 1;
+      overflow: auto;
+      background-color: var(--mud-palette-background-grey);
+   }
+
+   .zoom-layer {
+      position: relative;
+   }
+
+   .drag-glass-pane {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 999999;
+      background: transparent;
+      cursor: grabbing;
+   }
+
+   /* --- SVG Layer (Relationships) --- */
+   .relationship-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      overflow: visible;
+   }
+
+   .join-line {
+      pointer-events: visibleStroke;
+      cursor: pointer;
+      transition: stroke-width 0.1s ease, filter 0.1s ease;
+   }
+
+      .join-line:hover {
+         stroke-width: 4px;
+         filter: drop-shadow(0px 2px 3px rgba(0,0,0,0.3));
+      }
+
+   /* --- Table Cards --- */
+   .table-card {
+      position: absolute;
+      border-radius: 6px;
+      z-index: 2;
+      background-color: var(--mud-palette-background);
+      border: 1px solid var(--mud-palette-lines-default);
+      display: flex;
+      flex-direction: column;
+   }
+
+   .table-header {
+      padding: 8px 12px;
+      border-top-left-radius: 6px;
+      border-top-right-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+   }
+
+   .table-card:has(.table-columns) .table-header {
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+   }
+
+   .table-card:not(:has(.table-columns)) .table-header {
+      border-bottom-left-radius: 6px;
+      border-bottom-right-radius: 6px;
+   }
+
+   .table-columns {
+      padding: 5px;
+      overflow-y: auto;
+      background-color: var(--mud-palette-surface);
+      border-bottom-left-radius: 6px;
+      border-bottom-right-radius: 6px;
+      flex: 1;
+   }
+
+   .column-item {
+      display: flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-bottom: 1px solid var(--mud-palette-divider);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+   }
+
+      .column-item:hover {
+         background-color: var(--mud-palette-action-default-hover);
+      }
+
+      .column-item.column-selected {
+         background-color: rgba(var(--mud-palette-primary-rgb), 0.05);
+      }
+
+   .resize-handle {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 16px;
+      height: 16px;
+      cursor: nwse-resize;
+      z-index: 10;
+      background: linear-gradient(135deg, transparent 50%, var(--mud-palette-action-default) 50%);
+      border-bottom-right-radius: 6px;
+   }
+
+   /* --- Subqueries & Unions --- */
+   .subquery-node {
+      border: 2px solid #42a5f5 !important;
+      border-radius: 12px !important;
+      box-shadow: 0 4px 12px rgba(66, 165, 245, 0.3) !important;
+   }
+
+   .subquery-header {
+      background: linear-gradient(135deg, #e3f2fd, #bbdefb) !important;
+      color: #0d47a1 !important;
+      border-top-left-radius: 10px !important;
+      border-top-right-radius: 10px !important;
+   }
+
+   .subquery-dashed-container {
+      position: absolute;
+      border: 3px dashed #64b5f6;
+      background-color: rgba(100, 181, 246, 0.03);
+      border-radius: 16px;
+      z-index: 0;
+      display: flex;
+      flex-direction: column;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.02);
+   }
+
+   .subquery-container-header {
+      background-color: #e3f2fd;
+      color: #0d47a1;
+      padding: 8px 16px;
+      border-top-left-radius: 12px;
+      border-top-right-radius: 12px;
+      cursor: move;
+      display: flex;
+      align-items: center;
+      border-bottom: 2px dashed #64b5f6;
+   }
+
+   .subquery-container-body {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      border-bottom-left-radius: 12px;
+      border-bottom-right-radius: 12px;
+   }
+
+   .union-select {
+      background: transparent;
+      border: 1px solid #ce93d8;
+      border-radius: 4px;
+      color: #4a148c;
+      font-weight: bold;
+      padding: 2px 5px;
+      cursor: pointer;
+      outline: none;
+      font-size: 0.9rem;
+   }
+
+      .union-select:focus {
+         border-color: #8e24aa;
+      }
+
+   /* --- Context Menu --- */
+   .context-menu-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 999998;
+      cursor: default;
+   }
+
+   .custom-context-menu {
+      position: fixed;
+      z-index: 999999;
+      background-color: var(--mud-palette-surface);
+      border: 1px solid var(--mud-palette-lines-default);
+      border-radius: 4px;
+      padding: 4px 0;
+      min-width: 160px;
+   }
+
+   .menu-item {
+      padding: 6px 16px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      transition: background-color 0.15s ease;
+   }
+
+      .menu-item:hover {
+         background-color: rgba(var(--mud-palette-primary-rgb), 0.1);
+         color: var(--mud-palette-primary);
+      }
+</style>

@@ -1,0 +1,66 @@
+[
+  {
+    "Id": "ExecuteQuery",
+    "DisplayName": "Execute Query",
+    "Category": "Execution",
+    "DefaultShortcut": "F5",
+    "CustomShortcut": "",
+    "IconName": "PlayArrow"
+  },
+  {
+    "Id": "ApplyChanges",
+    "DisplayName": "Save Changes to DB",
+    "Category": "Execution",
+    "DefaultShortcut": "Ctrl\u002BEnter",
+    "CustomShortcut": "",
+    "IconName": "PublishedWithChanges"
+  },
+  {
+    "Id": "CheckSyntax",
+    "DisplayName": "Check Syntax",
+    "Category": "Execution",
+    "DefaultShortcut": "Ctrl\u002BShift\u002BB",
+    "CustomShortcut": "",
+    "IconName": "Spellcheck"
+  },
+  {
+    "Id": "NewQuery",
+    "DisplayName": "New Query",
+    "Category": "Files",
+    "DefaultShortcut": "Ctrl\u002BN",
+    "CustomShortcut": "",
+    "IconName": "InsertDriveFile"
+  },
+  {
+    "Id": "SaveScript",
+    "DisplayName": "Save SQL Script",
+    "Category": "Files",
+    "DefaultShortcut": "Ctrl\u002BS",
+    "CustomShortcut": "",
+    "IconName": "Save"
+  },
+  {
+    "Id": "FormatCode",
+    "DisplayName": "Format SQL Code",
+    "Category": "Editor",
+    "DefaultShortcut": "Ctrl\u002BK, Ctrl\u002BD",
+    "CustomShortcut": "",
+    "IconName": "FormatPaint"
+  },
+  {
+    "Id": "QualifyColumns",
+    "DisplayName": "Qualify Columns",
+    "Category": "Editor",
+    "DefaultShortcut": "Ctrl\u002BQ",
+    "CustomShortcut": "",
+    "IconName": "AutoFixHigh"
+  },
+  {
+    "Id": "OpenCommandSettings",
+    "DisplayName": "Pre\u010Dice i komande (Shortcuts)",
+    "Category": "Editor",
+    "DefaultShortcut": "",
+    "CustomShortcut": "",
+    "IconName": "Settings"
+  }
+]

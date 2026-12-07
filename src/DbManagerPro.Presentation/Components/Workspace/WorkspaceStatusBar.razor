@@ -1,0 +1,95 @@
+﻿@namespace DbManagerPro.Presentation.Components.Workspace
+
+@using DbManagerPro.Domain.Entities
+@using DbManagerPro.Presentation.Resources
+@using Microsoft.Extensions.Localization
+@using MudBlazor
+
+@inject IStringLocalizer<AppResources> Loc
+
+<div class="ide-statusbar @GetStatusBarClass(StatusMessages.LatestMessage?.Type)"
+     style="cursor: pointer; position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px;"
+     @onclick="ToggleMessageHistory">
+
+   <!-- LIJEVA STRANA: STATUSNA PORUKA -->
+   <MudText Typo="Typo.caption" Style="font-weight: 500; display: flex; align-items: center; flex: 1; min-width: 0;">
+      @if (StatusMessages.LatestMessage != null)
+      {
+         <MudIcon Icon="@GetStatusIcon(StatusMessages.LatestMessage.Type)"
+                  Size="Size.Small"
+                  Style="margin-right: 6px; flex-shrink: 0;" />
+         <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+            @StatusMessages.LatestMessage.Text
+         </span>
+      }
+      else
+      {
+         <MudIcon Icon="@Icons.Material.Filled.Check" Size="Size.Small" Style="margin-right: 6px; flex-shrink: 0;" />
+         <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">@Loc["Ready"]</span>
+      }
+   </MudText>
+
+   <!-- DESNA STRANA: SERVER I AKTIVNA BAZA -->
+   @if (!string.IsNullOrWhiteSpace(FullServerName))
+   {
+      <div class="d-flex align-center"
+           style="flex-shrink: 0; font-size: 0.75rem; font-weight: 500; cursor: default;"
+           @onclick:stopPropagation="true">
+         <MudTooltip Text="@ConnectionDetailsTooltip" Placement="Placement.Top">
+            <div class="d-flex align-center gap-2">
+               <span class="d-inline-flex align-center gap-1">
+                  <MudIcon Icon="@Icons.Material.Filled.Dns" Size="Size.Small" Style="font-size: 0.9rem; opacity: 0.9;" />
+                  <span style="font-weight: 600;">@FullServerName</span>
+               </span>
+
+               @if (!string.IsNullOrWhiteSpace(ActiveDatabaseName))
+               {
+                  <span style="opacity: 0.5;">|</span>
+                  <span class="d-inline-flex align-center gap-1">
+                     <MudIcon Icon="@Icons.Material.Filled.Storage" Size="Size.Small" Style="font-size: 0.9rem; opacity: 0.9;" />
+                     <span>@ActiveDatabaseName</span>
+                  </span>
+               }
+            </div>
+         </MudTooltip>
+      </div>
+   }
+</div>
+
+<!-- BACKDROP FOR DISMISSING POPOVER ON OUTSIDE CLICK -->
+<MudOverlay Visible="@_isMessageHistoryOpen" OnClick="CloseMessageHistory" ZIndex="9999" />
+
+<!-- MESSAGE HISTORY POPOVER -->
+<MudPopover Open="@_isMessageHistoryOpen" AnchorOrigin="Origin.TopLeft" TransformOrigin="Origin.BottomLeft"
+            Style="width: 600px; max-height: 300px; overflow-y: auto; background-color: var(--mud-palette-surface); border: 1px solid var(--mud-palette-lines-default); z-index: 10000; margin-bottom: 24px;">
+
+   <div class="d-flex align-center px-3 py-2" style="border-bottom: 1px solid var(--mud-palette-lines-default); position: sticky; top: 0; background-color: var(--mud-palette-surface); z-index: 1;">
+      <MudIcon Icon="@Icons.Material.Filled.History" Size="Size.Small" Class="mr-2" />
+      <MudText Typo="Typo.subtitle2">@Loc["MessageHistory"]</MudText>
+      <MudSpacer />
+      <MudIconButton Icon="@Icons.Material.Filled.ClearAll" Size="Size.Small" OnClick="ClearHistory" Title="@Loc["ClearHistory"].Value" />
+      <MudIconButton Icon="@Icons.Material.Filled.Close" Size="Size.Small" OnClick="CloseMessageHistory" />
+   </div>
+
+   <MudList T="AppStatusMessage" Dense="true" Class="py-0">
+      @if (!StatusMessages.History.Any())
+      {
+         <MudListItem T="AppStatusMessage">
+            <MudText Typo="Typo.body2" Color="Color.Surface" Style="opacity: 0.5;">@Loc["NoMessages"]</MudText>
+         </MudListItem>
+      }
+      else
+      {
+         @foreach (var msg in Enumerable.Reverse(StatusMessages.History))
+         {
+            <MudListItem T="AppStatusMessage" Class="@GetMessageListItemClass(msg.Type)">
+               <div class="d-flex align-center w-100">
+                  <MudIcon Icon="@GetStatusIcon(msg.Type)" Size="Size.Small" Class="mr-2" />
+                  <span style="font-size: 0.75rem; flex-grow: 1;">@msg.Text</span>
+                  <span style="font-size: 0.65rem; opacity: 0.6; white-space: nowrap;" class="ml-2">@msg.Timestamp.ToString("HH:mm:ss")</span>
+               </div>
+            </MudListItem>
+         }
+      }
+   </MudList>
+</MudPopover>

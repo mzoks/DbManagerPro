@@ -1,0 +1,75 @@
+﻿@namespace DbManagerPro.Presentation.Components.Dialogs
+
+@using DbManagerPro.Domain.Entities
+@using MudBlazor
+
+<MudDialog>
+   <DialogContent>
+      @if (Queries == null || !Queries.Any())
+      {
+         <MudAlert Severity="Severity.Info" Class="mt-2">@Loc["NoSavedQueries"]</MudAlert>
+      }
+      else
+      {
+         <MudTextField @bind-Value="_searchString"
+                       Placeholder="@Loc["Search"].Value"
+                       Adornment="Adornment.Start"
+                       AdornmentIcon="@Icons.Material.Filled.Search"
+                       IconSize="Size.Small"
+                       Immediate="true"
+                       Clearable="true"
+                       Margin="Margin.Dense"
+                       Variant="Variant.Outlined"
+                       Class="mb-3" />
+
+         <MudTable Items="@Queries"
+                   Filter="FilterQueries"
+                   Hover="true"
+                   Breakpoint="Breakpoint.Sm"
+                   Elevation="0"
+                   Dense="true"
+                   Class="mb-2">
+            <HeaderContent>
+               <MudTh>@Loc["QueryName"]</MudTh>
+               <MudTh>@Loc["Description"]</MudTh>
+               <MudTh>@Loc["LastModifiedDate"]</MudTh>
+               <MudTh Style="text-align:right">@Loc["Actions"]</MudTh>
+            </HeaderContent>
+            <RowTemplate Context="query">
+               <MudTd DataLabel="@Loc["Name"].Value">
+                  <strong>@query.Name</strong>
+               </MudTd>
+               <MudTd DataLabel="@Loc["Description"].Value">
+                  <span style="color: var(--mud-palette-text-secondary); font-size: 0.85rem;">
+                     @query.Description
+                  </span>
+               </MudTd>
+               <MudTd DataLabel="@Loc["Date"].Value">
+                  @query.LastModified.ToString("dd.MM.yyyy HH:mm")
+               </MudTd>
+               <MudTd DataLabel="@Loc["Actions"].Value" Style="text-align:right">
+                  <MudTooltip Text="@Loc["LoadQuery"].Value">
+                     <MudIconButton Icon="@Icons.Material.Filled.PlayArrow"
+                                    Color="Color.Success"
+                                    Size="Size.Small"
+                                    OnClick="@(() => SelectQuery(query))" />
+                  </MudTooltip>
+                  <MudTooltip Text="@Loc["Delete"].Value">
+                     <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                    Color="Color.Error"
+                                    Size="Size.Small"
+                                    OnClick="@(() => DeleteQueryAsync(query))" />
+                  </MudTooltip>
+               </MudTd>
+            </RowTemplate>
+            <PagerContent>
+               <MudTablePager HideRowsPerPage="true" />
+            </PagerContent>
+         </MudTable>
+      }
+   </DialogContent>
+
+   <DialogActions>
+      <MudButton OnClick="Close">@Loc["Close"]</MudButton>
+   </DialogActions>
+</MudDialog>

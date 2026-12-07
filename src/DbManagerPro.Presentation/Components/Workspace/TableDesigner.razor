@@ -1,0 +1,210 @@
+﻿@namespace DbManagerPro.Presentation.Components.Workspace
+
+@using DbManagerPro.Domain.Entities
+@using MudBlazor
+
+<div class="d-flex flex-column table-designer-container" style="height: 100%; width: 100%; overflow: hidden;">
+
+   <!-- ========================================== -->
+   <!-- 1. UNIVERSAL HEADER WITH TOOLS             -->
+   <!-- ========================================== -->
+   <div class="panel-header d-flex flex-row align-center px-3 py-1 mud-elevation-1">
+      <MudIcon Icon="@Icons.Material.Filled.TableChart" Class="mr-2" Size="Size.Small" />
+
+      <!-- Dynamic title based on mode -->
+      <span class="panel-header-title mr-4" style="font-weight: 600;">
+         @(IsEditMode ? $"{Loc["Edit"].Value}: {Design.Schema}.{Design.Name}" : Loc["NewTable"].Value)
+      </span>
+
+      <MudDivider Vertical="true" FlexItem="true" Class="mx-2 my-1" />
+
+      <!-- Schema Input (Locked in Edit mode) -->
+      <span class="mr-2" style="font-size: 0.75rem; font-weight: 500; color: var(--mud-palette-text-secondary);">@Loc["Schema"]:</span>
+      <MudTextField @bind-Value="Design.Schema" Disabled="@IsEditMode" Variant="Variant.Text" Margin="Margin.Dense" Dense="true" Underline="false"
+                    Class="designer-input schema-input" />
+
+      <!-- Table Name Input (Locked in Edit mode) -->
+      <span class="mx-2" style="font-size: 0.75rem; font-weight: 500; color: var(--mud-palette-text-secondary);">@Loc["Name"]:</span>
+      <MudTextField @bind-Value="Design.Name" Disabled="@IsEditMode" Variant="Variant.Text" Margin="Margin.Dense" Dense="true" Underline="false" Placeholder="@Loc["EnterNamePlaceholder"].Value"
+                    Class="designer-input name-input" />
+
+      <MudSpacer />
+
+      <!-- Actions -->
+      <MudButton Variant="Variant.Text" Size="Size.Small" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="AddColumn" Class="designer-btn">
+         @Loc["AddColumn"]
+      </MudButton>
+
+      <MudButton Variant="Variant.Text" Size="Size.Small" Color="Color.Default" StartIcon="@Icons.Material.Filled.Close" OnClick="HandleCancelAsync" Class="designer-btn ml-2">
+         @Loc["Cancel"]
+      </MudButton>
+
+      <MudButton Variant="Variant.Filled" Size="Size.Small" Color="Color.Success" StartIcon="@Icons.Material.Filled.Code" OnClick="GenerateScriptAsync" Class="designer-btn-filled ml-2">
+         @Loc["GenerateTSql"]
+      </MudButton>
+   </div>
+
+   <!-- ========================================== -->
+   <!-- 2. COLUMN DESIGNER                         -->
+   <!-- ========================================== -->
+   <div style="flex: 1; overflow: hidden; position: relative;" class="pa-2">
+      <MudTable Items="@Design.Columns" Class="designer-table" Dense="true" Hover="true" Elevation="0" Outlined="true" FixedHeader="true" Height="100%">
+         <HeaderContent>
+            <MudTh Class="text-center" Style="width: 40px; min-width: 40px;">
+               <MudIcon Icon="@Icons.Material.Filled.VpnKey" Size="Size.Small" Color="Color.Warning" title="@Loc["PrimaryKeyPK"].Value" />
+            </MudTh>
+            <MudTh>@Loc["ColumnName"]</MudTh>
+            <MudTh Style="width: 150px; min-width: 150px;">@Loc["DataType"]</MudTh>
+            <MudTh Style="width: 110px; min-width: 110px;">@Loc["LengthPrecision"]</MudTh>
+            <MudTh Class="text-center" Style="width: 90px; min-width: 90px;">@Loc["AllowNulls"]</MudTh>
+            <MudTh Class="text-center" Style="width: 90px; min-width: 90px;">@Loc["Identity"]</MudTh>
+            <MudTh>@Loc["DefaultOptional"]</MudTh>
+            <MudTh Class="text-center" Style="width: 40px; min-width: 40px;"></MudTh>
+         </HeaderContent>
+
+         <RowTemplate Context="col">
+            <MudTd Class="text-center py-1">
+               <MudCheckBox T="bool"
+                            Value="col.IsPrimaryKey"
+                            ValueChanged="@((bool val) => OnPrimaryKeyChanged(col, val))"
+                            Disabled="@IsEditMode"
+                            Color="Color.Warning"
+                            Dense="true"
+                            Size="Size.Small" />
+            </MudTd>
+
+            <MudTd Class="py-1">
+               <MudTextField @bind-Value="col.Name" Placeholder="@Loc["EgIdPlaceholder"].Value" Variant="Variant.Text" Underline="false" Margin="Margin.Dense" Dense="true" Class="grid-input" />
+            </MudTd>
+
+            <MudTd Class="py-1">
+               <MudSelect T="string"
+                          Value="col.DataType"
+                          ValueChanged="@((string val) => OnDataTypeChanged(col, val))"
+                          Variant="Variant.Text"
+                          Underline="false"
+                          Margin="Margin.Dense"
+                          Dense="true"
+                          Class="grid-input">
+                  @foreach (var type in _sqlDataTypes)
+                  {
+                     <MudSelectItem Value="@type">@type</MudSelectItem>
+                  }
+               </MudSelect>
+            </MudTd>
+
+            <MudTd Class="py-1">
+               @if (HasPrecisionAndScale(col.DataType))
+               {
+                  <div class="d-flex align-center">
+                     <MudNumericField @bind-Value="col.Precision" Min="1" Max="38" HideSpinButtons="true" Variant="Variant.Text" Underline="false" Margin="Margin.Dense" Dense="true" Class="grid-numeric-input" />
+                     <span class="mx-1 mud-text-secondary">,</span>
+                     <MudNumericField @bind-Value="col.Scale" Min="0" Max="38" HideSpinButtons="true" Variant="Variant.Text" Underline="false" Margin="Margin.Dense" Dense="true" Class="grid-numeric-input" />
+                  </div>
+               }
+               else
+               {
+                  <MudTextField @bind-Value="col.Length" Disabled="@(!HasLength(col.DataType))" Variant="Variant.Text" Underline="false" Margin="Margin.Dense" Dense="true" Class="grid-input" />
+               }
+            </MudTd>
+
+            <MudTd Class="text-center py-1">
+               <MudCheckBox @bind-Value="col.IsNullable" Disabled="@col.IsPrimaryKey" Color="Color.Primary" Dense="true" Size="Size.Small" />
+            </MudTd>
+
+            <MudTd Class="text-center py-1">
+               <MudCheckBox @bind-Value="col.IsIdentity" Disabled="@(IsEditMode || !SupportsIdentity(col.DataType))" Color="Color.Secondary" Dense="true" Size="Size.Small" />
+            </MudTd>
+
+            <MudTd Class="py-1">
+               <MudTextField @bind-Value="col.DefaultValue" Placeholder="@Loc["NonePlaceholder"].Value" Variant="Variant.Text" Underline="false" Margin="Margin.Dense" Dense="true" Class="grid-input" />
+            </MudTd>
+
+            <MudTd Class="text-center py-1">
+               <MudIconButton Icon="@Icons.Material.Filled.Close" Size="Size.Small" Color="Color.Error" Style="opacity: 0.5;" OnClick="@(() => RemoveColumn(col))" />
+            </MudTd>
+         </RowTemplate>
+      </MudTable>
+   </div>
+</div>
+
+<style>
+   /* ==========================================
+         TABLE DESIGNER COMPACT STYLES
+         ========================================== */
+
+   .table-designer-container {
+      background-color: var(--mud-palette-background);
+   }
+
+   .panel-header {
+      background-color: var(--mud-palette-surface);
+      border-bottom: 1px solid var(--mud-palette-lines-default);
+   }
+
+   .designer-input {
+      font-size: 0.75rem !important;
+      background-color: var(--mud-palette-background);
+      border-radius: 4px;
+      padding: 0 8px;
+      height: 24px;
+      min-height: 24px;
+      border: 1px solid var(--mud-palette-lines-default);
+      margin-top: 0 !important;
+   }
+
+   .schema-input {
+      width: 60px;
+   }
+
+   .name-input {
+      width: 180px;
+   }
+
+   .designer-btn {
+      padding: 0px 12px;
+      height: 24px;
+      text-transform: none;
+      font-size: 0.75rem;
+   }
+
+   .designer-btn-filled {
+      padding: 0px 12px;
+      height: 24px;
+      text-transform: none;
+      font-size: 0.75rem;
+      box-shadow: none;
+   }
+
+   .designer-table {
+      border: 1px solid var(--mud-palette-lines-default);
+      border-radius: 4px;
+   }
+
+      .designer-table .mud-table-head th {
+         font-size: 0.75rem !important;
+         font-weight: 600 !important;
+         background-color: var(--mud-palette-surface) !important;
+         padding: 4px 8px !important;
+         border-bottom: 1px solid var(--mud-palette-lines-default);
+      }
+
+      .designer-table .mud-table-body td {
+         padding: 0 8px !important;
+         border-bottom: 1px solid var(--mud-palette-lines-default);
+         vertical-align: middle;
+      }
+
+   .grid-input {
+      font-size: 0.75rem !important;
+      margin-top: 0 !important;
+      background-color: transparent;
+   }
+
+   .grid-numeric-input {
+      width: 40px;
+      text-align: center;
+      font-size: 0.75rem !important;
+      margin-top: 0 !important;
+   }
+</style>

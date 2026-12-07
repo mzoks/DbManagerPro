@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="src/DbManagerPro.Presentation/DbManagerPro.Presentation.csproj" />
+  <Project Path="src/DbManagerPro.Application/DbManagerPro.Application.csproj" />
+  <Project Path="src/DbManagerPro.Desktop/DbManagerPro.Desktop.csproj" />
+  <Project Path="src/DbManagerPro.Domain/DbManagerPro.Domain.csproj" />
+  <Project Path="src/DbManagerPro.Infrastructure/DbManagerPro.Infrastructure.csproj" />
+</Solution>

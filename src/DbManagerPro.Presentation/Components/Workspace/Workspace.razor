@@ -1,0 +1,217 @@
+﻿@page "/"
+@namespace DbManagerPro.Presentation.Components.Workspace
+@implements IAsyncDisposable
+
+@using DbManagerPro.Presentation.Components.Workspace.VqeTabs
+@using DbManagerPro.Presentation.Resources
+@using Microsoft.Extensions.Localization
+@using MudBlazor
+
+@inject IStringLocalizer<AppResources> Loc
+
+<div class="ide-layout @(LayoutService.IsResizing ? "is-dragging" : "")"
+     @onpointermove="@(e => LayoutService.HandlePointerMove(e))"
+     @onpointerup="HandlePointerUp"
+     @onpointerleave="HandlePointerUp"
+     @ondragend="@(() => _draggedTableName = null)">
+
+   @if (!string.IsNullOrEmpty(_draggedTableName))
+   {
+      <style>
+         * {
+            cursor: grabbing !important;
+         }
+      </style>
+   }
+
+   <!-- 1. TOP BAR (TOOLBAR) -->
+   <div class="ide-toolbar">
+      <WorkspaceToolbar HasUnsavedChanges="HasUnsavedChanges"
+                        IsVqeEnabled="WorkspaceState.IsVqeEnabled"
+                        OnVqeToggled="HandleVqeToggledAsync"
+                        ActiveTabIndex="_activeTabIndex"
+                        OnTabChanged="OnTabChanged"
+                        ViewMode="LayoutService.CurrentViewMode"
+                        OnViewModeChanged="HandleViewModeChanged"
+                        CurrentZoomLevel="CurrentZoomLevel"
+                        OnZoomIn="HandleZoomIn"
+                        OnZoomOut="HandleZoomOut"
+                        OnResetZoom="HandleResetZoom"
+                        OnAutoArrange="HandleAutoArrange"
+                        OnConnectionSelected="HandleConnectionChange"
+                        OnOpenSettings="OpenSettingsAsync"
+                        OnSaveQueryClicked="HandleSaveQueryAsync"
+                        OnManageQueriesClicked="HandleManageQueriesAsync" />
+   </div>
+
+   <div class="ide-main">
+
+      <!-- 2. LEFT PANEL: DATABASE EXPLORER -->
+      @if (LayoutService.IsExplorerOpen)
+      {
+         <div id="ide-left-panel" class="ide-panel-left" style="@LayoutService.GetLeftPanelStyle()">
+            <ObjectExplorer OnGenerateQuery="HandleGenerateQueryAsync"
+                            OnTableDragged="HandleTableDragged"
+                            OnDesignTableRequested="EditTableDesign"
+                            OnEditRoutineRequested="HandleEditRoutineAsync"
+                            OnEditViewRequested="HandleEditViewAsync"
+                            OnEditFunctionRequested="HandleEditFunctionAsync"
+                            OnObjectSelected="HandleObjectSelectedAsync" />
+         </div>
+      }
+
+      <!-- VERTICAL DIVIDER (LEFT PANEL SPLITTER) -->
+      <div class="resizer-vertical @(!LayoutService.IsExplorerOpen ? "is-collapsed" : "")"
+           @onpointerdown="@(e => { if (LayoutService.IsExplorerOpen) LayoutService.StartResize(e, "left"); })"
+           @onpointerdown:preventDefault
+           @onpointerdown:stopPropagation
+           @ondblclick="@(() => LayoutService.ToggleExplorerAsync())"
+           title="@Loc["DoubleClickToToggleExplorer"]">
+
+         <div class="resizer-grip-vertical"
+              @onpointerdown:stopPropagation
+              @onclick="@(() => LayoutService.ToggleExplorerAsync())"
+              title="@(LayoutService.IsExplorerOpen ? Loc["HideExplorer"].Value : Loc["ShowExplorer"].Value)">
+            <MudIcon Icon="@(LayoutService.IsExplorerOpen ? Icons.Material.Filled.ChevronLeft : Icons.Material.Filled.ChevronRight)" />
+         </div>
+      </div>
+
+      <!-- 3. CENTRAL PANEL (Editor + Results) -->
+      <div class="ide-panel-center">
+
+         <!-- TOP SECTION: EDITOR AND VISUAL DESIGNER -->
+         @if (LayoutService.State.IsTopOpen)
+         {
+            <div id="ide-top-panel" class="ide-panel-top" style="@LayoutService.GetTopPanelStyle() position: relative;">
+
+               <MudTabs Elevation="2" Rounded="true" ApplyEffectsToContainer="true" KeepPanelsAlive="true"
+                        PanelClass="pa-2 flex-grow-1"
+                        ActivePanelIndex="_activeTabIndex"
+                        ActivePanelIndexChanged="OnTabChanged"
+                        Style="height: 100%;">
+
+                  <!-- TAB 0: SQL EDITOR -->
+                  <MudTabPanel Text="@Loc["TabSqlEditor"]" Icon="@Icons.Material.Filled.Code">
+                     <div style="width: 100%; height: 100%; position: relative; overflow: hidden;">
+                        <WorkspaceEditor DraggedTableName="@_draggedTableName"
+                                         OnTableDropped="OnTableDroppedAsync" />
+
+                        @if (!string.IsNullOrEmpty(_draggedTableName))
+                        {
+                           <div style="position: absolute; inset: 0; z-index: 9999; cursor: copy !important; background-color: transparent;"
+                                @ondrop="OnTableDroppedAsync"
+                                @ondragover:preventDefault="true"
+                                @ondragenter:preventDefault="true"
+                                @onpointerup="OnTableDroppedAsync"
+                                @onpointerup:stopPropagation="true">
+                           </div>
+                        }
+                     </div>
+                  </MudTabPanel>
+
+                  @if (WorkspaceState.IsVqeEnabled)
+                  {
+                     <!-- TAB 1: COLUMNS -->
+                     <MudTabPanel Text="@Loc["TabColumns"]" Icon="@Icons.Material.Filled.ViewColumn">
+                        <div style="height: 100%; width: 100%;">
+                           <VqeColumnsTab />
+                        </div>
+                     </MudTabPanel>
+
+                     <!-- TAB 2: AGGREGATIONS -->
+                     <MudTabPanel Text="@Loc["TabAggregations"]" Icon="@Icons.Material.Filled.Functions">
+                        <div style="height: 100%; width: 100%;">
+                           <VqeGroupingTab />
+                        </div>
+                     </MudTabPanel>
+
+                     <!-- TAB 3: FILTERS -->
+                     <MudTabPanel Text="@Loc["TabFilters"]" Icon="@Icons.Material.Filled.FilterAlt">
+                        <div style="height: 100%; width: 100%;">
+                           <VqeFiltersTab />
+                        </div>
+                     </MudTabPanel>
+
+                     <!-- TAB 4: DIAGRAM -->
+                     <MudTabPanel Text="@Loc["TabDiagram"]" Icon="@Icons.Material.Filled.Schema">
+                        <div style="position: relative; height: 100%; width: 100%; overflow: hidden; border: 1px solid var(--mud-palette-lines-default); border-radius: 4px;">
+                           <VqeDiagram @ref="_vqeDiagram"
+                                       DraggedTableName="@_draggedTableName"
+                                       OnTableDropped="@(() => _draggedTableName = null)"
+                                       OnObjectSelected="HandleObjectSelectedAsync"
+                                       OnViewModeLoaded="HandleViewModeLoaded" />
+                        </div>
+                     </MudTabPanel>
+                  }
+
+                  <!-- TABLE DESIGNER -->
+                  @if (_showTableDesigner)
+                  {
+                     <MudTabPanel Text="@(_tableToEdit == null ? Loc["NewTable"].Value : Loc["EditTable"].Value)" Icon="@Icons.Material.Filled.TableChart">
+                        <div style="height: 100%; width: 100%; position: relative;">
+                           <TableDesigner ExistingTable="_tableToEdit"
+                                          OnScriptGenerated="HandleDesignerScriptGeneratedAsync"
+                                          OnCancel="CloseTableDesigner" />
+                        </div>
+                     </MudTabPanel>
+                  }
+
+               </MudTabs>
+            </div>
+         }
+
+         <!-- HORIZONTAL DIVIDER -->
+         @if (LayoutService.State.IsTopOpen && LayoutService.State.IsBottomOpen)
+         {
+            <div class="resizer-horizontal"
+                 @onpointerdown="@(e => LayoutService.StartResize(e, "top"))"
+                 @onpointerdown:preventDefault
+                 @onpointerdown:stopPropagation
+                 @ondblclick="@(() => LayoutService.HandleDividerDoubleClick())"
+                 title="@Loc["DoubleClickToResetLayout"]">
+
+               <div class="resizer-grip-split" @onpointerdown:stopPropagation>
+                  <div class="grip-half" @onclick="@(() => LayoutService.HandleGripUpClick())" title="@(LayoutService.State.IsTopMaximized ? Loc["RestoreLayout"].Value : Loc["MaximizeResults"].Value)">
+                     <MudIcon Icon="@Icons.Material.Filled.ArrowDropUp" />
+                  </div>
+                  <div class="grip-half" @onclick="@(() => LayoutService.HandleGripDownClick())" title="@(LayoutService.State.IsBottomMaximized ? Loc["RestoreLayout"].Value : Loc["MaximizeEditor"].Value)">
+                     <MudIcon Icon="@Icons.Material.Filled.ArrowDropDown" />
+                  </div>
+               </div>
+
+            </div>
+         }
+
+         <!-- BOTTOM SECTION: QUERY RESULTS -->
+         @if (LayoutService.State.IsBottomOpen && !LayoutService.State.IsTopMaximized)
+         {
+            <div class="ide-panel-bottom" style="@LayoutService.GetBottomPanelStyle() border-top: 2px solid var(--mud-palette-lines-default);">
+               <ResultsGrid />
+            </div>
+         }
+
+      </div>
+
+      <!-- 4. RIGHT PANEL (Properties) -->
+      @if (LayoutService.State.IsRightOpen)
+      {
+         <div class="resizer-vertical"
+              @onpointerdown="@(e => LayoutService.StartResize(e, "right"))"
+              @onpointerdown:preventDefault
+              @onpointerdown:stopPropagation></div>
+         <div class="ide-panel-right" style="@LayoutService.GetRightPanelStyle()">
+
+            <PropertiesPanel SelectedItem="LayoutService.SelectedPropertiesObject"
+                             SelectedItemChanged="HandleObjectSelectedAsync"
+                             OnClose="ClosePropertiesPanelAsync"
+                             OnDiagramChanged="@(() => _vqeDiagram?.Refresh())" />
+
+         </div>
+      }
+
+   </div>
+
+   <!-- 5. BOTTOM STATUS BAR -->
+   <WorkspaceStatusBar />
+
+</div>

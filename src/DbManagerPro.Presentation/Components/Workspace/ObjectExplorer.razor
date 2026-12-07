@@ -1,0 +1,418 @@
+﻿@namespace DbManagerPro.Presentation.Components.Workspace
+
+@using DbManagerPro.Domain.Entities
+@using DbManagerPro.Presentation.Resources
+@using Microsoft.Extensions.Localization
+@using MudBlazor
+
+@inject IStringLocalizer<AppResources> Loc
+
+<style>
+   /* ==========================================
+            COMPACT STYLES FOR OBJECT EXPLORER
+            ========================================== */
+
+   .compact-explorer .mud-treeview-item-content {
+      padding: 0px 4px !important;
+      min-height: 24px !important;
+      height: 24px !important;
+   }
+
+   .compact-explorer .mud-treeview-item-arrow {
+      padding: 0px !important;
+      margin-right: 2px !important;
+      width: 20px !important;
+      height: 20px !important;
+   }
+
+   .compact-explorer .mud-icon-root {
+      font-size: 0.85rem !important;
+      width: 0.85rem !important;
+      height: 0.85rem !important;
+   }
+
+   .compact-explorer .mud-treeview-item-arrow .mud-icon-root {
+      font-size: 1.1rem !important;
+      width: 1.1rem !important;
+      height: 1.1rem !important;
+   }
+
+   .compact-explorer .mud-treeview-item-icon {
+      padding: 0px !important;
+      margin-right: 6px !important;
+      width: 0.85rem !important;
+      height: 0.85rem !important;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+   }
+
+   .compact-explorer * {
+      font-weight: 400 !important;
+   }
+
+   .compact-explorer .mud-typography,
+   .compact-explorer span {
+      font-size: 0.75rem !important;
+   }
+
+   .explorer-search .mud-input-control-input-container {
+      min-height: 28px !important;
+      height: 28px !important;
+   }
+
+   .explorer-search input.mud-input-slot {
+      font-size: 0.78rem !important;
+      padding: 2px 6px !important;
+   }
+
+   .explorer-search .mud-input-adornment {
+      margin-left: 4px !important;
+      margin-right: 4px !important;
+   }
+
+   .explorer-search .mud-icon-root {
+      font-size: 0.95rem !important;
+   }
+</style>
+
+<!-- EXPLORER HEADER -->
+<MudText Typo="Typo.subtitle2" Class="mb-1" Style="font-weight: 500;">@Loc["ObjectExplorer"]</MudText>
+
+<!-- QUICK SEARCH FILTER -->
+@if (EffectiveSchema != null)
+{
+   <div class="mb-2 explorer-search">
+      <MudTextField T="string"
+                    @bind-Value="_searchText"
+                    Placeholder="@T("SearchObjects", "Search objects...")"
+                    Variant="Variant.Outlined"
+                    Margin="Margin.Dense"
+                    Immediate="true"
+                    Clearable="true"
+                    Adornment="Adornment.Start"
+                    AdornmentIcon="@Icons.Material.Filled.Search"
+                    OnKeyDown="HandleSearchKeyDown" />
+   </div>
+}
+
+@if (EffectiveIsLoading)
+{
+   <MudProgressLinear Color="Color.Primary" Indeterminate="true" Class="mb-3" />
+}
+
+<div class="flex-grow-1" style="overflow-y: auto;">
+   @if (EffectiveSchema != null)
+   {
+      var allTables = EffectiveSchema.Tables?.ToList() ?? new List<TableInfo>();
+      var filteredTables = IsSearching
+         ? allTables.Where(t => MatchesFilter(t.FullName)).ToList()
+         : allTables;
+
+      var allViews = EffectiveSchema.Views?.ToList() ?? new List<ViewInfo>();
+      var filteredViews = IsSearching
+         ? allViews.Where(v => MatchesFilter(v.FullName)).ToList()
+         : allViews;
+
+      var allProcedures = EffectiveSchema.Routines?.Where(r => r.RoutineType == "PROCEDURE").ToList() ?? new List<RoutineInfo>();
+      var filteredProcedures = IsSearching
+         ? allProcedures.Where(p => MatchesFilter(p.FullName)).ToList()
+         : allProcedures;
+
+      var allFunctions = EffectiveSchema.Routines?.Where(r => r.RoutineType == "FUNCTION").ToList() ?? new List<RoutineInfo>();
+      var filteredFunctions = IsSearching
+         ? allFunctions.Where(f => MatchesFilter(f.FullName)).ToList()
+         : allFunctions;
+
+      bool hasAnyMatch = filteredTables.Any() || filteredViews.Any() || filteredProcedures.Any() || filteredFunctions.Any();
+
+      @if (IsSearching && !hasAnyMatch)
+      {
+         <MudText Typo="Typo.caption" Class="mud-text-secondary d-block pa-2" Style="font-style: italic;">
+            @T("NoMatchingObjects", "No matching objects found.")
+         </MudText>
+      }
+      else
+      {
+         <MudTreeView T="string" Dense="true" Hover="true" Class="compact-explorer">
+
+            <!-- 1. TABLES (ROOT NODE WITH RIGHT CLICK) -->
+            @if (!IsSearching || filteredTables.Any())
+            {
+               <MudTreeViewItem T="string" Value="@("Tables")" Expanded="true" CanExpand="true">
+                  <BodyContent>
+                     <div class="d-flex align-center w-100"
+                          @oncontextmenu:preventDefault="true"
+                          @oncontextmenu="@(e => OpenRootTableMenu(e))"
+                          style="cursor: pointer;">
+                        <MudIcon Icon="@Icons.Material.Filled.Folder" Size="Size.Small" Class="mr-1" />
+                        <span>@(IsSearching ? $"{Loc["Tables"]} ({filteredTables.Count}/{allTables.Count})" : Loc["Tables"].Value)</span>
+                     </div>
+                  </BodyContent>
+
+                  <ChildContent>
+                     @foreach (var table in filteredTables)
+                     {
+                        var columns = table.Columns ?? new List<ColumnInfo>();
+                        var foreignKeys = table.ForeignKeys ?? new List<ForeignKeyInfo>();
+                        var indexes = table.Indexes ?? new List<IndexInfo>();
+
+                        <MudTreeViewItem @key="table.FullName" T="string" Value="@table.FullName" Icon="@Icons.Material.Filled.TableChart" CanExpand="true">
+                           <BodyContent>
+                              <div class="d-flex align-center w-100"
+                                   style="overflow: hidden; cursor: grab; user-select: none;"
+                                   @onpointerdown="@(() => HandleDragStartAsync(table.FullName))"
+                                   @onpointerdown:stopPropagation="true"
+                                   @oncontextmenu:preventDefault="true"
+                                   @oncontextmenu="@(e => OpenTableMenu(e, table))"
+                                   @onclick="@(() => SelectObjectAsync(table))"
+                                   @onclick:stopPropagation="true">
+
+                                 <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="@table.FullName">
+                                    @CleanName(table.FullName)
+                                 </span>
+                              </div>
+                           </BodyContent>
+
+                           <ChildContent>
+                              <!-- 1.1 COLUMNS -->
+                              <MudTreeViewItem T="string" Value="@($"{table.FullName}_Columns")" Text="@Loc["Columns"].Value" Icon="@Icons.Material.Filled.ViewColumn" CanExpand="true">
+                                 @foreach (var col in columns)
+                                 {
+                                    bool isFk = foreignKeys.Any(fk => fk.ParentColumn == col.Name);
+
+                                    string colDetails = FormatColumnDetails(col);
+                                    string icon = Icons.Material.Filled.ViewStream;
+                                    Color iconColor = Color.Default;
+
+                                    if (col.IsPrimaryKey) { icon = Icons.Material.Filled.VpnKey; iconColor = Color.Warning; }
+                                    else if (isFk) { icon = Icons.Material.Filled.Key; iconColor = Color.Info; }
+
+                                    <MudTreeViewItem T="string" Value="@($"{table.FullName}_{col.Name}")">
+                                       <Content>
+                                          <div class="d-flex align-center" style="overflow: hidden; white-space: nowrap; width: 100%; cursor: pointer;"
+                                               @onclick="@(() => SelectObjectAsync((table, col)))"
+                                               @onclick:stopPropagation="true">
+                                             <MudIcon Icon="@icon" Color="@iconColor" Size="Size.Small" Class="mr-2" />
+                                             <span style="text-overflow: ellipsis; overflow: hidden;">
+                                                @col.Name <span style="color: var(--mud-palette-text-secondary);">(@colDetails)</span>
+                                             </span>
+                                          </div>
+                                       </Content>
+                                    </MudTreeViewItem>
+                                 }
+                              </MudTreeViewItem>
+
+                              <!-- 1.2 FOREIGN KEYS -->
+                              @if (foreignKeys.Any())
+                              {
+                                 <MudTreeViewItem T="string" Value="@($"{table.FullName}_Keys")" Text="@Loc["Keys"].Value" Icon="@Icons.Material.Filled.Link" CanExpand="true">
+                                    @foreach (var fk in foreignKeys)
+                                    {
+                                       <MudTreeViewItem T="string" Value="@($"{table.FullName}_{fk.Name}")">
+                                          <Content>
+                                             <div class="d-flex align-center" style="overflow: hidden; white-space: nowrap; width: 100%; cursor: pointer;"
+                                                  @onclick='@(() => SelectObjectAsync(("FK", table, fk)))'
+                                                  @onclick:stopPropagation="true">
+                                                <MudIcon Icon="@Icons.Material.Filled.VpnKey" Color="Color.Info" Size="Size.Small" Class="mr-2" />
+                                                <span style="text-overflow: ellipsis; overflow: hidden;">
+                                                   @fk.Name <span style="color: var(--mud-palette-text-secondary);">(@fk.ParentColumn &rarr; @fk.ReferencedTable)</span>
+                                                </span>
+                                             </div>
+                                          </Content>
+                                       </MudTreeViewItem>
+                                    }
+                                 </MudTreeViewItem>
+                              }
+
+                              <!-- 1.3 INDEXES -->
+                              @if (indexes.Any())
+                              {
+                                 <MudTreeViewItem T="string" Value="@($"{table.FullName}_Indexes")" Text="@Loc["Indexes"].Value" Icon="@Icons.Material.Filled.FormatListNumbered" CanExpand="true">
+                                    @foreach (var idx in indexes)
+                                    {
+                                       string idxInfo = idx.IsUnique ? $"{idx.TypeDesc}, Unique" : idx.TypeDesc;
+
+                                       <MudTreeViewItem T="string" Value="@($"{table.FullName}_{idx.IndexName}")">
+                                          <Content>
+                                             <div class="d-flex align-center" style="overflow: hidden; white-space: nowrap; width: 100%; cursor: pointer;"
+                                                  @onclick='@(() => SelectObjectAsync(("IDX", table, idx)))'
+                                                  @onclick:stopPropagation="true">
+                                                <MudIcon Icon="@Icons.Material.Filled.Numbers" Size="Size.Small" Class="mr-2" />
+                                                <span style="text-overflow: ellipsis; overflow: hidden;">
+                                                   @idx.IndexName <span style="color: var(--mud-palette-text-secondary);">(@idx.ColumnName, @idxInfo)</span>
+                                                </span>
+                                             </div>
+                                          </Content>
+                                       </MudTreeViewItem>
+                                    }
+                                 </MudTreeViewItem>
+                              }
+                           </ChildContent>
+                        </MudTreeViewItem>
+                     }
+                  </ChildContent>
+               </MudTreeViewItem>
+            }
+
+            <!-- 2. VIEWS -->
+            @if (filteredViews.Any())
+            {
+               string viewsLabel = IsSearching ? $"{Loc["Views"]} ({filteredViews.Count}/{allViews.Count})" : Loc["Views"].Value;
+
+               <MudTreeViewItem T="string" Value="@("Views")" Text="@viewsLabel" Icon="@Icons.Material.Filled.TableChart" Expanded="@IsSearching">
+                  @foreach (var view in filteredViews)
+                  {
+                     <MudTreeViewItem @key="view.FullName" T="string" Value="@view.FullName" Icon="@Icons.Material.Filled.ViewList" CanExpand="false">
+                        <Content>
+                           <div class="d-flex align-center w-100"
+                                style="overflow: hidden; cursor: grab; user-select: none;"
+                                @onpointerdown="@(() => HandleDragStartAsync(view.FullName))"
+                                @onpointerdown:stopPropagation="true"
+                                @oncontextmenu:preventDefault="true"
+                                @oncontextmenu="@(e => OpenViewMenu(e, view))"
+                                @onclick="@(() => SelectObjectAsync(view))"
+                                @onclick:stopPropagation="true">
+                              <MudIcon Icon="@Icons.Material.Filled.ViewList" Size="Size.Small" Class="mr-2" />
+                              <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="@view.FullName">
+                                 @CleanName(view.FullName)
+                              </span>
+                           </div>
+                        </Content>
+                     </MudTreeViewItem>
+                  }
+               </MudTreeViewItem>
+            }
+
+            <!-- 3. PROGRAMMABILITY (Procedures and Functions) -->
+            @if (filteredProcedures.Any() || filteredFunctions.Any())
+            {
+               <MudTreeViewItem T="string" Value="@("Programmability")" Text="@Loc["Programmability"].Value" Icon="@Icons.Material.Filled.Code" Expanded="@IsSearching">
+
+                  <!-- 3.1 STORED PROCEDURES -->
+                  @if (filteredProcedures.Any())
+                  {
+                     string procsLabel = IsSearching
+                        ? $"{Loc["StoredProcedures"]} ({filteredProcedures.Count}/{allProcedures.Count})"
+                        : Loc["StoredProcedures"].Value;
+
+                     <MudTreeViewItem T="string" Value="@("Stored Procedures")" Text="@procsLabel" Icon="@Icons.Material.Filled.SettingsSuggest" Expanded="@IsSearching">
+                        @foreach (var proc in filteredProcedures)
+                        {
+                           <MudTreeViewItem @key="proc.FullName" T="string" Value="@proc.FullName" Icon="@Icons.Material.Filled.PlayCircleOutline" CanExpand="false">
+                              <Content>
+                                 <div class="d-flex align-center w-100"
+                                      style="overflow: hidden; cursor: grab; user-select: none;"
+                                      @onpointerdown="@(() => HandleDragStartAsync(proc.FullName))"
+                                      @onpointerdown:stopPropagation="true"
+                                      @oncontextmenu:preventDefault="true"
+                                      @oncontextmenu="@(e => OpenRoutineMenu(e, proc))"
+                                      @onclick="@(() => SelectObjectAsync(proc))"
+                                      @onclick:stopPropagation="true">
+                                    <MudIcon Icon="@Icons.Material.Filled.PlayCircleOutline" Size="Size.Small" Class="mr-2" />
+                                    <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="@proc.FullName">
+                                       @CleanName(proc.FullName)
+                                    </span>
+                                 </div>
+                              </Content>
+                           </MudTreeViewItem>
+                        }
+                     </MudTreeViewItem>
+                  }
+
+                  <!-- 3.2 FUNCTIONS -->
+                  @if (filteredFunctions.Any())
+                  {
+                     string funcsLabel = IsSearching
+                        ? $"{Loc["Functions"]} ({filteredFunctions.Count}/{allFunctions.Count})"
+                        : Loc["Functions"].Value;
+
+                     <MudTreeViewItem T="string" Value="@("Functions")" Text="@funcsLabel" Icon="@Icons.Material.Filled.Functions" Expanded="@IsSearching">
+                        @foreach (var func in filteredFunctions)
+                        {
+                           <MudTreeViewItem @key="func.FullName" T="string" Value="@func.FullName" Icon="@Icons.Material.Filled.Code" CanExpand="false">
+                              <Content>
+                                 <div class="d-flex align-center w-100"
+                                      style="overflow: hidden; cursor: grab; user-select: none;"
+                                      @onpointerdown="@(() => HandleDragStartAsync(func.FullName))"
+                                      @onpointerdown:stopPropagation="true"
+                                      @oncontextmenu:preventDefault="true"
+                                      @oncontextmenu="@(e => OpenFunctionMenu(e, func))"
+                                      @onclick="@(() => SelectObjectAsync(func))"
+                                      @onclick:stopPropagation="true">
+                                    <MudIcon Icon="@Icons.Material.Filled.Code" Size="Size.Small" Class="mr-2" />
+                                    <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="@func.FullName">
+                                       @CleanName(func.FullName)
+                                    </span>
+                                 </div>
+                              </Content>
+                           </MudTreeViewItem>
+                        }
+                     </MudTreeViewItem>
+                  }
+               </MudTreeViewItem>
+            }
+
+         </MudTreeView>
+      }
+   }
+</div>
+
+<!-- ========================================== -->
+<!-- CONTEXT MENUS                              -->
+<!-- ========================================== -->
+<!-- 1. TABLE MENU -->
+<MudOverlay Visible="_isMenuOpen" OnClick="@(() => OnMenuOpenChanged(false))" ZIndex="9998" />
+<MudPopover Open="_isMenuOpen" Style="@($"position:fixed; left:{_menuX}px; top:{_menuY}px; z-index:9999;")">
+   <MudPaper Elevation="4" MinWidth="180px">
+      <MudList T="string" Dense="true" Clickable="true">
+         <MudListItem T="string" Icon="@Icons.Material.Filled.TableRows" OnClick="@(() => HandleGenerateQueryAsync(_selectedTable, "SELECT"))">@Loc["SelectTop50"]</MudListItem>
+         <MudListItem T="string" Icon="@Icons.Material.Filled.Add" OnClick="@(() => HandleGenerateQueryAsync(_selectedTable, "INSERT"))">@Loc["GenerateInsert"]</MudListItem>
+         <MudListItem T="string" Icon="@Icons.Material.Filled.Edit" OnClick="@(() => HandleGenerateQueryAsync(_selectedTable, "UPDATE"))">@Loc["GenerateUpdate"]</MudListItem>
+         <MudListItem T="string" Icon="@Icons.Material.Filled.Delete" OnClick="@(() => HandleGenerateQueryAsync(_selectedTable, "DELETE"))">@Loc["GenerateDelete"]</MudListItem>
+         <MudDivider />
+         <MudListItem T="string" Icon="@Icons.Material.Filled.DesignServices" OnClick="@(() => HandleDesignTableAsync(_selectedTable))">@Loc["DesignTable"]</MudListItem>
+      </MudList>
+   </MudPaper>
+</MudPopover>
+
+<!-- 2. ROOT TABLE MENU -->
+<MudOverlay Visible="_isRootMenuOpen" OnClick="@(() => OnRootMenuOpenChanged(false))" ZIndex="9998" />
+<MudPopover Open="_isRootMenuOpen" Style="@($"position:fixed; left:{_rootMenuX}px; top:{_rootMenuY}px; z-index:9999;")">
+   <MudPaper Elevation="4" MinWidth="150px">
+      <MudList T="string" Dense="true" Clickable="true">
+         <MudListItem T="string" Icon="@Icons.Material.Filled.AddBox" OnClick="HandleNewTableAsync">@Loc["NewTable"]</MudListItem>
+         <MudListItem T="string" Icon="@Icons.Material.Filled.Refresh" OnClick="HandleRefreshAsync">@Loc["Refresh"]</MudListItem>
+      </MudList>
+   </MudPaper>
+</MudPopover>
+
+<!-- 3. PROCEDURE MENU -->
+<MudOverlay Visible="_isRoutineMenuOpen" OnClick="@(() => OnRoutineMenuOpenChanged(false))" ZIndex="9998" />
+<MudPopover Open="_isRoutineMenuOpen" Style="@($"position:fixed; left:{_menuX}px; top:{_menuY}px; z-index:9999;")">
+   <MudPaper Elevation="4" MinWidth="150px">
+      <MudList T="string" Dense="true" Clickable="true">
+         <MudListItem T="string" Icon="@Icons.Material.Filled.Edit" OnClick="@(() => HandleEditRoutineAsync(_selectedRoutine))">@Loc["Modify"]</MudListItem>
+      </MudList>
+   </MudPaper>
+</MudPopover>
+
+<!-- 4. VIEW MENU -->
+<MudOverlay Visible="_isViewMenuOpen" OnClick="@(() => OnViewMenuOpenChanged(false))" ZIndex="9998" />
+<MudPopover Open="_isViewMenuOpen" Style="@($"position:fixed; left:{_menuX}px; top:{_menuY}px; z-index:9999;")">
+   <MudPaper Elevation="4" MinWidth="150px">
+      <MudList T="string" Dense="true" Clickable="true">
+         <MudListItem T="string" Icon="@Icons.Material.Filled.Edit" OnClick="@(() => HandleEditViewAsync(_selectedView))">@Loc["Modify"]</MudListItem>
+      </MudList>
+   </MudPaper>
+</MudPopover>
+
+<!-- 5. FUNCTION MENU -->
+<MudOverlay Visible="_isFunctionMenuOpen" OnClick="@(() => OnFunctionMenuOpenChanged(false))" ZIndex="9998" />
+<MudPopover Open="_isFunctionMenuOpen" Style="@($"position:fixed; left:{_menuX}px; top:{_menuY}px; z-index:9999;")">
+   <MudPaper Elevation="4" MinWidth="150px">
+      <MudList T="string" Dense="true" Clickable="true">
+         <MudListItem T="string" Icon="@Icons.Material.Filled.Edit" OnClick="@(() => HandleEditFunctionAsync(_selectedFunction))">@Loc["Modify"]</MudListItem>
+      </MudList>
+   </MudPaper>
+</MudPopover>

@@ -1,0 +1,1346 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Action" xml:space="preserve">
+    <value>Акција</value>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>Акције</value>
+  </data>
+  <data name="AddColumn" xml:space="preserve">
+    <value>Додај колону</value>
+  </data>
+  <data name="AddColumnToExistingTableComment" xml:space="preserve">
+    <value>Додавање колоне у постојећу табелу '{0}'</value>
+  </data>
+  <data name="AddCondition" xml:space="preserve">
+    <value>Додај услов</value>
+  </data>
+  <data name="AddHavingCondition" xml:space="preserve">
+    <value>Додај HAVING услов</value>
+  </data>
+  <data name="Aggregation" xml:space="preserve">
+    <value>Агрегација</value>
+  </data>
+  <data name="AggregationsAndGrouping" xml:space="preserve">
+    <value>Агрегације и груписање</value>
+  </data>
+  <data name="AliasAs" xml:space="preserve">
+    <value>Алиас (AS)</value>
+  </data>
+  <data name="AliasAsKeyword" xml:space="preserve">
+    <value>AS кључна ријеч</value>
+  </data>
+  <data name="AliasEqualsSign" xml:space="preserve">
+    <value>Знак једнакости (=)</value>
+  </data>
+  <data name="AliasPlaceholder" xml:space="preserve">
+    <value>Алиас (нпр. t1)</value>
+  </data>
+  <data name="AliasPreserve" xml:space="preserve">
+    <value>Задржи</value>
+  </data>
+  <data name="AliasStyle" xml:space="preserve">
+    <value>Стил алиаса</value>
+  </data>
+  <data name="Aligned" xml:space="preserve">
+    <value>Поравнато</value>
+  </data>
+  <data name="AllowNulls" xml:space="preserve">
+    <value>Дозволи Nulls</value>
+  </data>
+  <data name="AllowsNullValue" xml:space="preserve">
+    <value>Дозвољава NULL</value>
+  </data>
+  <data name="AnErrorOccurred" xml:space="preserve">
+    <value>Десила се грешка!</value>
+  </data>
+  <data name="AppearanceAndBehavior" xml:space="preserve">
+    <value>Изглед и понашање</value>
+  </data>
+  <data name="ApplyChanges" xml:space="preserve">
+    <value>Примијени промјене</value>
+  </data>
+  <data name="AscendingAsc" xml:space="preserve">
+    <value>ASC (Растуће)</value>
+  </data>
+  <data name="AutoArrangeTables" xml:space="preserve">
+    <value>Аутоматски распореди табеле</value>
+  </data>
+  <data name="AutoExpandSchemaDdl" xml:space="preserve">
+    <value>Аутоматско проширење шеме (DDL)</value>
+  </data>
+  <data name="AutoIncrementIdentity" xml:space="preserve">
+    <value>Ауто-инкремент (Identity)</value>
+  </data>
+  <data name="AvailableInFutureVersions" xml:space="preserve">
+    <value>Доступно у будућим верзијама</value>
+  </data>
+  <data name="AzureSql" xml:space="preserve">
+    <value>Azure SQL</value>
+  </data>
+  <data name="BackToHome" xml:space="preserve">
+    <value>Назад на почетну</value>
+  </data>
+  <data name="BasicStyleAndIndentation" xml:space="preserve">
+    <value>Основни стил и увлачење</value>
+  </data>
+  <data name="BeforeFromClause" xml:space="preserve">
+    <value>Прије FROM</value>
+  </data>
+  <data name="BeforeGroupByClause" xml:space="preserve">
+    <value>Прије GROUP BY</value>
+  </data>
+  <data name="BeforeJoinClause" xml:space="preserve">
+    <value>Прије JOIN</value>
+  </data>
+  <data name="BeforeOrderByClause" xml:space="preserve">
+    <value>Прије ORDER BY</value>
+  </data>
+  <data name="BeforeWhereClause" xml:space="preserve">
+    <value>Прије WHERE</value>
+  </data>
+  <data name="BelongsToTable" xml:space="preserve">
+    <value>Припада табели:</value>
+  </data>
+  <data name="BreakCaseStatementsIntoMultipleLines" xml:space="preserve">
+    <value>Пребаци CASE WHEN у више редова</value>
+  </data>
+  <data name="BreakCaseStatementsIntoMultipleLinesDesc" xml:space="preserve">
+    <value>Форсира WHEN/THEN у засебне редове ради лакшег читања.</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Одустани</value>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>Категорија</value>
+  </data>
+  <data name="CheckSyntax" xml:space="preserve">
+    <value>Провјери синтаксу</value>
+  </data>
+  <data name="ClauseBodyAlignment" xml:space="preserve">
+    <value>Поравнање</value>
+  </data>
+  <data name="ClearHistory" xml:space="preserve">
+    <value>Очисти историју</value>
+  </data>
+  <data name="ClearWorkspace" xml:space="preserve">
+    <value>Очисти радни простор</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Затвори</value>
+  </data>
+  <data name="Cmd_ApplyChanges" xml:space="preserve">
+    <value>Сачувај промјене у базу</value>
+  </data>
+  <data name="Cmd_CheckSyntax" xml:space="preserve">
+    <value>Провјери синтаксу</value>
+  </data>
+  <data name="Cmd_ExecuteQuery" xml:space="preserve">
+    <value>Изврши упит</value>
+  </data>
+  <data name="Cmd_FormatCode" xml:space="preserve">
+    <value>Форматирај SQL код</value>
+  </data>
+  <data name="Cmd_NewQuery" xml:space="preserve">
+    <value>Нови упит</value>
+  </data>
+  <data name="Cmd_OpenSettings" xml:space="preserve">
+    <value>Пречице и подешавања</value>
+  </data>
+  <data name="Cmd_QualifyColumns" xml:space="preserve">
+    <value>Квалификуј колоне</value>
+  </data>
+  <data name="Cmd_SaveScript" xml:space="preserve">
+    <value>Сачувај SQL скрипту</value>
+  </data>
+  <data name="CmdCat_Editor" xml:space="preserve">
+    <value>Едитор</value>
+  </data>
+  <data name="CmdCat_Execution" xml:space="preserve">
+    <value>Извршавање</value>
+  </data>
+  <data name="CmdCat_Files" xml:space="preserve">
+    <value>Фајлови</value>
+  </data>
+  <data name="Column" xml:space="preserve">
+    <value>Колона</value>
+  </data>
+  <data name="ColumnAliasDisplay" xml:space="preserve">
+    <value>Алиас колоне</value>
+  </data>
+  <data name="ColumnCount" xml:space="preserve">
+    <value>Број колона</value>
+  </data>
+  <data name="ColumnDetailsDatabase" xml:space="preserve">
+    <value>Детаљи колоне (ДБ)</value>
+  </data>
+  <data name="ColumnName" xml:space="preserve">
+    <value>Назив колоне</value>
+  </data>
+  <data name="ColumnPropertiesDesign" xml:space="preserve">
+    <value>Својства колоне (Дизајн)</value>
+  </data>
+  <data name="ColumnsQualifiedSuccessfully" xml:space="preserve">
+    <value>Колоне успјешно квалификоване на основу шеме базе!</value>
+  </data>
+  <data name="CommaLeading" xml:space="preserve">
+    <value>На почетку (, a)</value>
+  </data>
+  <data name="Command" xml:space="preserve">
+    <value>Команда</value>
+  </data>
+  <data name="CommaStyle" xml:space="preserve">
+    <value>Стил зареза</value>
+  </data>
+  <data name="CommaTrailing" xml:space="preserve">
+    <value>На крају (a, b)</value>
+  </data>
+  <data name="Commit" xml:space="preserve">
+    <value>Сними измјене</value>
+  </data>
+  <data name="Confirm" xml:space="preserve">
+    <value>Потврди</value>
+  </data>
+  <data name="Connection" xml:space="preserve">
+    <value>Конекција</value>
+  </data>
+  <data name="ConnectionAddedSuccess" xml:space="preserve">
+    <value>Конекција успјешно додата.</value>
+  </data>
+  <data name="ConnectionDeletedWarning" xml:space="preserve">
+    <value>Конекција обрисана.</value>
+  </data>
+  <data name="ConnectionFailed" xml:space="preserve">
+    <value>Тест конекције није успио. Провјерите поставке.</value>
+  </data>
+  <data name="ConnectionName" xml:space="preserve">
+    <value>Назив конекције</value>
+  </data>
+  <data name="Connections" xml:space="preserve">
+    <value>Конекције</value>
+  </data>
+  <data name="ConnectionString" xml:space="preserve">
+    <value>Connection String</value>
+  </data>
+  <data name="ConnectionSuccessful" xml:space="preserve">
+    <value>Тест конекције успјешан!</value>
+  </data>
+  <data name="ConnectionUpdatedSuccess" xml:space="preserve">
+    <value>Конекција успјешно ажурирана.</value>
+  </data>
+  <data name="ConnectToMaster" xml:space="preserve">
+    <value>Споји на задану (master)</value>
+  </data>
+  <data name="CreateForeignKeyComment" xml:space="preserve">
+    <value>Постављање релације (Страни кључ)</value>
+  </data>
+  <data name="CreateInDatabase" xml:space="preserve">
+    <value>Креирај у бази података</value>
+  </data>
+  <data name="CreateIndexComment" xml:space="preserve">
+    <value>Креирање индекса на страној колони за брже упите</value>
+  </data>
+  <data name="CreateNewTableComment" xml:space="preserve">
+    <value>Креирање нове табеле '{0}'</value>
+  </data>
+  <data name="DarkMode" xml:space="preserve">
+    <value>Тамна тема</value>
+  </data>
+  <data name="DarkModeDescription" xml:space="preserve">
+    <value>Пребацивање између свијетле и тамне теме апликације.</value>
+  </data>
+  <data name="DarkTheme" xml:space="preserve">
+    <value>Тамна тема</value>
+  </data>
+  <data name="DatabaseColumn" xml:space="preserve">
+    <value>Колона у бази</value>
+  </data>
+  <data name="DatabaseError" xml:space="preserve">
+    <value>Грешка у бази: {0}</value>
+  </data>
+  <data name="DatabaseInitialCatalog" xml:space="preserve">
+    <value>База података (Initial Catalog)</value>
+  </data>
+  <data name="DatabasesLoaded" xml:space="preserve">
+    <value>Учитано {0} доступних база.</value>
+  </data>
+  <data name="DatabaseTable" xml:space="preserve">
+    <value>Табела базе података</value>
+  </data>
+  <data name="DataType" xml:space="preserve">
+    <value>Тип података</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>Датум</value>
+  </data>
+  <data name="DefaultOptional" xml:space="preserve">
+    <value>Подразумијевано</value>
+  </data>
+  <data name="DefaultShortcut" xml:space="preserve">
+    <value>Подразумјевано</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Обриши</value>
+  </data>
+  <data name="DeleteConfirmation" xml:space="preserve">
+    <value>Потврда брисања</value>
+  </data>
+  <data name="DeleteConnectionConfirmMsg" xml:space="preserve">
+    <value>Да ли сте сигурни да желите обрисати конекцију '{0}'?</value>
+  </data>
+  <data name="DeleteExclamation" xml:space="preserve">
+    <value>Обриши!</value>
+  </data>
+  <data name="DeleteRelationship" xml:space="preserve">
+    <value>Обриши везу</value>
+  </data>
+  <data name="DeleteUnion" xml:space="preserve">
+    <value>Обриши Union</value>
+  </data>
+  <data name="DescendingDesc" xml:space="preserve">
+    <value>DESC (Опадајуће)</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Опис</value>
+  </data>
+  <data name="DescriptionHelperText" xml:space="preserve">
+    <value>Нпр. Мјесечни извјештај продаје, филтрирано по години...</value>
+  </data>
+  <data name="DescriptionOptional" xml:space="preserve">
+    <value>Опис (опционо)</value>
+  </data>
+  <data name="DeselectAll" xml:space="preserve">
+    <value>Одзначи све</value>
+  </data>
+  <data name="DesignAggregations" xml:space="preserve">
+    <value>Дизајн: Агрегације</value>
+  </data>
+  <data name="DesignColumns" xml:space="preserve">
+    <value>Дизајн: Колоне</value>
+  </data>
+  <data name="DesignDiagram" xml:space="preserve">
+    <value>Дизајн: Дијаграм</value>
+  </data>
+  <data name="DesignFilters" xml:space="preserve">
+    <value>Дизајн: Филтери</value>
+  </data>
+  <data name="DiagramTools" xml:space="preserve">
+    <value>Алати дијаграма</value>
+  </data>
+  <data name="DiscardChanges" xml:space="preserve">
+    <value>Одбаци промјене</value>
+  </data>
+  <data name="DoubleClickToResetLayout" xml:space="preserve">
+    <value>Двапут кликните за ресетовање распореда</value>
+  </data>
+  <data name="DoubleClickToToggleExplorer" xml:space="preserve">
+    <value>Двоструки клик за приказ/скривање Explorera</value>
+  </data>
+  <data name="DropTableHere" xml:space="preserve">
+    <value>Спустите табелу овдје...</value>
+  </data>
+  <data name="DuplicateAliasName" xml:space="preserve">
+    <value>Табела или алиас већ постоји. Изаберите друго име!</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Уреди</value>
+  </data>
+  <data name="EditConnection" xml:space="preserve">
+    <value>Уреди конекцију</value>
+  </data>
+  <data name="EditingColumns" xml:space="preserve">
+    <value>Уређивање колона</value>
+  </data>
+  <data name="EditorIsEmpty" xml:space="preserve">
+    <value>Едитор је празан!</value>
+  </data>
+  <data name="EditorTools" xml:space="preserve">
+    <value>Алати едитора</value>
+  </data>
+  <data name="EditShortcut" xml:space="preserve">
+    <value>Уреди пречицу</value>
+  </data>
+  <data name="EgIdPlaceholder" xml:space="preserve">
+    <value>нпр. Id</value>
+  </data>
+  <data name="EnterNamePlaceholder" xml:space="preserve">
+    <value>Унеси назив...</value>
+  </data>
+  <data name="EnterRecognizableQueryNameMsg" xml:space="preserve">
+    <value>Унесите препознатљиво име за овај упит како бисте га касније лакше пронашли.</value>
+  </data>
+  <data name="Environment" xml:space="preserve">
+    <value>Окружење</value>
+  </data>
+  <data name="Equals" xml:space="preserve">
+    <value>= (једнако)</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>Грешка</value>
+  </data>
+  <data name="ErrorRegisteringIntelliSense" xml:space="preserve">
+    <value>Грешка при регистрацији IntelliSense-a: {0}</value>
+  </data>
+  <data name="ErrorUnexpectedMessage" xml:space="preserve">
+    <value>Дошло је до неочекиване грешке. Молимо покушајте поново.</value>
+  </data>
+  <data name="ExecuteQuery" xml:space="preserve">
+    <value>Изврши упит</value>
+  </data>
+  <data name="Execution" xml:space="preserve">
+    <value>Извршавање</value>
+  </data>
+  <data name="ExecutionError" xml:space="preserve">
+    <value>Грешка при извршавању</value>
+  </data>
+  <data name="Export" xml:space="preserve">
+    <value>Експорт</value>
+  </data>
+  <data name="ExportSqlFile" xml:space="preserve">
+    <value>Експортуј SQL датотеку</value>
+  </data>
+  <data name="ExportToCsv" xml:space="preserve">
+    <value>Експортуј у CSV</value>
+  </data>
+  <data name="ExportToJson" xml:space="preserve">
+    <value>Експортуј у JSON</value>
+  </data>
+  <data name="ExportVqeFile" xml:space="preserve">
+    <value>Експортуј VQE датотеку</value>
+  </data>
+  <data name="FailedToRejoin" xml:space="preserve">
+    <value>Спајање није успјело.</value>
+  </data>
+  <data name="FailedToResume" xml:space="preserve">
+    <value>Настављање сесије није успјело.</value>
+  </data>
+  <data name="FieldNotFromBaseTable" xml:space="preserve">
+    <value>Једно од поља није директно из табеле (вероватно је JOIN агрегација или израз). То се не може сачувати аутоматски.</value>
+  </data>
+  <data name="Files" xml:space="preserve">
+    <value>Фајлови</value>
+  </data>
+  <data name="FilesAndQueries" xml:space="preserve">
+    <value>Датотеке и упити</value>
+  </data>
+  <data name="ForceJoinIndentation" xml:space="preserve">
+    <value>Форсирај увлачење JOIN-а</value>
+  </data>
+  <data name="ForceJoinIndentationDesc" xml:space="preserve">
+    <value>Досљедно поравнава JOIN кључне ријечи са FROM.</value>
+  </data>
+  <data name="ForeignKeyDatabase" xml:space="preserve">
+    <value>Страни кључ</value>
+  </data>
+  <data name="ForeignKeyDetailsDatabase" xml:space="preserve">
+    <value>Детаљи страниог кључа</value>
+  </data>
+  <data name="ForeignKeysCount" xml:space="preserve">
+    <value>Страни кључеви</value>
+  </data>
+  <data name="Format" xml:space="preserve">
+    <value>Формат</value>
+  </data>
+  <data name="FormatCode" xml:space="preserve">
+    <value>Форматирај код</value>
+  </data>
+  <data name="FormatPlaceholder" xml:space="preserve">
+    <value>нпр. N2</value>
+  </data>
+  <data name="Formatting" xml:space="preserve">
+    <value>Форматирање</value>
+  </data>
+  <data name="Found" xml:space="preserve">
+    <value>Пронађено</value>
+  </data>
+  <data name="FullView" xml:space="preserve">
+    <value>Пуни приказ</value>
+  </data>
+  <data name="Functions" xml:space="preserve">
+    <value>Функције</value>
+  </data>
+  <data name="GenerateTSql" xml:space="preserve">
+    <value>Генериши T-SQL</value>
+  </data>
+  <data name="GreaterThan" xml:space="preserve">
+    <value>&gt; (Веће)</value>
+  </data>
+  <data name="HavingCondition" xml:space="preserve">
+    <value>Having услов</value>
+  </data>
+  <data name="HavingConditionsInMultipleLines" xml:space="preserve">
+    <value>HAVING услови</value>
+  </data>
+  <data name="HideExplorer" xml:space="preserve">
+    <value>Сакриј прегледник објеката</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Почетна</value>
+  </data>
+  <data name="Identity" xml:space="preserve">
+    <value>Identity</value>
+  </data>
+  <data name="IncludedTablesColon" xml:space="preserve">
+    <value>Укључено табела:</value>
+  </data>
+  <data name="Indentation" xml:space="preserve">
+    <value>Увлачење</value>
+  </data>
+  <data name="Indented" xml:space="preserve">
+    <value>Увучено</value>
+  </data>
+  <data name="IndexCount" xml:space="preserve">
+    <value>Број индекса</value>
+  </data>
+  <data name="IndexDatabase" xml:space="preserve">
+    <value>Индекс</value>
+  </data>
+  <data name="IndexDetailsDatabase" xml:space="preserve">
+    <value>Детаљи индекса (ДБ)</value>
+  </data>
+  <data name="Indexes" xml:space="preserve">
+    <value>Индекси</value>
+  </data>
+  <data name="IndexName" xml:space="preserve">
+    <value>Назив индекса</value>
+  </data>
+  <data name="IndexType" xml:space="preserve">
+    <value>Тип индекса</value>
+  </data>
+  <data name="InsertValuesInMultipleLines" xml:space="preserve">
+    <value>INSERT вриједности</value>
+  </data>
+  <data name="InsufficientDataForTest" xml:space="preserve">
+    <value>Недовољно података за тест конекције.</value>
+  </data>
+  <data name="InvalidAliasFormat" xml:space="preserve">
+    <value>Алиас није валидан. Дозвољена су само слова, бројеви и доња црта.</value>
+  </data>
+  <data name="JoinType" xml:space="preserve">
+    <value>Тип спајања (Join)</value>
+  </data>
+  <data name="KeepMainTableWithFrom" xml:space="preserve">
+    <value>Задржи главну табелу у истом реду</value>
+  </data>
+  <data name="KeepMainTableWithFromDesc" xml:space="preserve">
+    <value>Задржава назив главне табеле у истом реду као и FROM.</value>
+  </data>
+  <data name="KeepTopAndDistinctWithSelect" xml:space="preserve">
+    <value>Задржи TOP/DISTINCT у истом реду</value>
+  </data>
+  <data name="KeepTopAndDistinctWithSelectDesc" xml:space="preserve">
+    <value>Спречава пребацивање TOP и DISTINCT у нови ред.</value>
+  </data>
+  <data name="KeyboardShortcuts" xml:space="preserve">
+    <value>Пречице на тастатури</value>
+  </data>
+  <data name="KeyName" xml:space="preserve">
+    <value>Назив кључа</value>
+  </data>
+  <data name="Keys" xml:space="preserve">
+    <value>Кључеви</value>
+  </data>
+  <data name="KeysOnly" xml:space="preserve">
+    <value>Само кључеви</value>
+  </data>
+  <data name="Keywords" xml:space="preserve">
+    <value>Кључне ријечи</value>
+  </data>
+  <data name="LanguageAndFontComingSoon" xml:space="preserve">
+    <value>Поставке језика и фонта долазе у сљедећем ажурирању.</value>
+  </data>
+  <data name="LastModifiedDate" xml:space="preserve">
+    <value>Датум измјене</value>
+  </data>
+  <data name="LengthPrecision" xml:space="preserve">
+    <value>Дужина / Прец.</value>
+  </data>
+  <data name="LessThan" xml:space="preserve">
+    <value>&lt; (Мање)</value>
+  </data>
+  <data name="LightTheme" xml:space="preserve">
+    <value>Свијетла тема</value>
+  </data>
+  <data name="Line" xml:space="preserve">
+    <value>Линија</value>
+  </data>
+  <data name="LoadDatabasesError" xml:space="preserve">
+    <value>Грешка при учитавању база: {0}</value>
+  </data>
+  <data name="LoadDatabasesTip" xml:space="preserve">
+    <value>Учитај доступне базе</value>
+  </data>
+  <data name="LoadLocalServersTip" xml:space="preserve">
+    <value>Учитај локално спашене сервере</value>
+  </data>
+  <data name="LoadQuery" xml:space="preserve">
+    <value>Учитај упит</value>
+  </data>
+  <data name="LocalServersLoaded" xml:space="preserve">
+    <value>Локална историја сервера учитана.</value>
+  </data>
+  <data name="Logic" xml:space="preserve">
+    <value>Логика</value>
+  </data>
+  <data name="ManageConnections" xml:space="preserve">
+    <value>Управљање конекцијама</value>
+  </data>
+  <data name="Mars" xml:space="preserve">
+    <value>Multiple Active Result Sets (MARS)</value>
+  </data>
+  <data name="MaximizeEditor" xml:space="preserve">
+    <value>Максимизуј панел уређивача</value>
+  </data>
+  <data name="MaximizeResults" xml:space="preserve">
+    <value>Максимизуј панел са резултатима</value>
+  </data>
+  <data name="MessageHistory" xml:space="preserve">
+    <value>Историја порука</value>
+  </data>
+  <data name="MinimalView" xml:space="preserve">
+    <value>Минимални приказ</value>
+  </data>
+  <data name="MissingPkInSelectError" xml:space="preserve">
+    <value>Примарни кључ '{0}' недостаје у SELECT упиту.</value>
+  </data>
+  <data name="MissingPrimaryKeyForUpdate" xml:space="preserve">
+    <value>Упит не садржи примарни кључ за једну од табела. Не могу гарантовати сигурно ажурирање.</value>
+  </data>
+  <data name="MissingTableProposalSummary" xml:space="preserve">
+    <value>У упиту се спомиње табела '{0}.{1}' која не постоји у бази. Да ли желите да систем аутоматски креира ову табелу, релације и индексе?</value>
+  </data>
+  <data name="MoveDown" xml:space="preserve">
+    <value>Помјери доље</value>
+  </data>
+  <data name="MoveUp" xml:space="preserve">
+    <value>Помјери горе</value>
+  </data>
+  <data name="MultilineListsAndPositioning" xml:space="preserve">
+    <value>Вишередне листе и позиционирање</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Назив</value>
+  </data>
+  <data name="NameAndServerRequired" xml:space="preserve">
+    <value>Назив конекције и Сервер су обавезни.</value>
+  </data>
+  <data name="Navigation" xml:space="preserve">
+    <value>Навигација</value>
+  </data>
+  <data name="NetworkScanStarted" xml:space="preserve">
+    <value>Претраживање мреже за SQL инстанцама...</value>
+  </data>
+  <data name="NetworkServersFound" xml:space="preserve">
+    <value>Пронађено {0} SQL Сервера на мрежи.</value>
+  </data>
+  <data name="NewConnection" xml:space="preserve">
+    <value>Нова конекција</value>
+  </data>
+  <data name="NewLineForOnCondition" xml:space="preserve">
+    <value>Нови ред за ON услов</value>
+  </data>
+  <data name="NewLines" xml:space="preserve">
+    <value>Нови редови</value>
+  </data>
+  <data name="NewNamePlaceholder" xml:space="preserve">
+    <value>Нови назив</value>
+  </data>
+  <data name="NewQuery" xml:space="preserve">
+    <value>Нови упит</value>
+  </data>
+  <data name="NewTable" xml:space="preserve">
+    <value>Нова табела</value>
+  </data>
+  <data name="NewTableDefaultName" xml:space="preserve">
+    <value>НоваТабела</value>
+  </data>
+  <data name="NoChangesQualifiedOrSyntaxError" xml:space="preserve">
+    <value>Нема промјена (код је већ квалификован или има грешку у синтакси).</value>
+  </data>
+  <data name="NoDataToSave" xml:space="preserve">
+    <value>Нема података за чување.</value>
+  </data>
+  <data name="NoFiltersDefinedClickAdd" xml:space="preserve">
+    <value>Нема дефинисаних филтера. Кликните "Додај услов".</value>
+  </data>
+  <data name="NoHavingDefinedClickAdd" xml:space="preserve">
+    <value>Нема дефинисаних HAVING услова.
+
+Кликните "Додај HAVING услов" у заглављу.</value>
+  </data>
+  <data name="NoLimit" xml:space="preserve">
+    <value>Без лимита</value>
+  </data>
+  <data name="NoMessages" xml:space="preserve">
+    <value>Нема порука</value>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>Ниједна</value>
+  </data>
+  <data name="NonePlaceholder" xml:space="preserve">
+    <value>(ништа)</value>
+  </data>
+  <data name="NoPrimaryKeyWarning" xml:space="preserve">
+    <value>Ова табела нема примарни кључ. UPDATE није могућ.</value>
+  </data>
+  <data name="NoResults" xml:space="preserve">
+    <value>Нема резултата. Извршите упит.</value>
+  </data>
+  <data name="NoSavedConnections" xml:space="preserve">
+    <value>Нема спашених конекција.</value>
+  </data>
+  <data name="NoSavedQueries" xml:space="preserve">
+    <value>Немате ниједан сачуван упит.</value>
+  </data>
+  <data name="NoStructuralChangesDetected" xml:space="preserve">
+    <value>-- Нису откривене структурне промјене --</value>
+  </data>
+  <data name="NotEquals" xml:space="preserve">
+    <value>&lt;&gt; (Различито)</value>
+  </data>
+  <data name="NoteSchemaChangeWarning" xml:space="preserve">
+    <value>Напомена: Ова акција ће извршити структурне промјене на бази.</value>
+  </data>
+  <data name="ObjectExplorer" xml:space="preserve">
+    <value>Прегледник објеката</value>
+  </data>
+  <data name="ObjectProperties" xml:space="preserve">
+    <value>Својства објекта</value>
+  </data>
+  <data name="Operator" xml:space="preserve">
+    <value>Оператор</value>
+  </data>
+  <data name="Order" xml:space="preserve">
+    <value>Редослијед</value>
+  </data>
+  <data name="PageNotFound" xml:space="preserve">
+    <value>Страница није пронађена</value>
+  </data>
+  <data name="PageNotFoundDescription" xml:space="preserve">
+    <value>Жао нам је, садржај или алат који тражите не постоји, премештен је или је привремено недоступан.</value>
+  </data>
+  <data name="PageNotFoundTitle" xml:space="preserve">
+    <value>Страница није пронађена - DbManagerPro</value>
+  </data>
+  <data name="ParseError" xml:space="preserve">
+    <value>Неисправан формат connection string-a.</value>
+  </data>
+  <data name="ParserVersion" xml:space="preserve">
+    <value>Верзија парсера</value>
+  </data>
+  <data name="ParseSqlToDiagram" xml:space="preserve">
+    <value>Парсирај SQL у дијаграм</value>
+  </data>
+  <data name="ParseSuccess" xml:space="preserve">
+    <value>Connection string успјешно парсиран.</value>
+  </data>
+  <data name="ParseToVisualBuilder" xml:space="preserve">
+    <value>Парсирај у Визуелни дизајнер</value>
+  </data>
+  <data name="PasswordPwd" xml:space="preserve">
+    <value>Лозинка</value>
+  </data>
+  <data name="Paths" xml:space="preserve">
+    <value>Путање</value>
+  </data>
+  <data name="PleaseRetryOrReload" xml:space="preserve">
+    <value>Молимо покушајте поново или освјежите страницу.</value>
+  </data>
+  <data name="PressKeys" xml:space="preserve">
+    <value>Притисните тастере...</value>
+  </data>
+  <data name="PrimaryKeyPK" xml:space="preserve">
+    <value>Примарни кључ</value>
+  </data>
+  <data name="Priority" xml:space="preserve">
+    <value>Приоритет</value>
+  </data>
+  <data name="Programmability" xml:space="preserve">
+    <value>Програмабилност</value>
+  </data>
+  <data name="PropertiesNotSupportedForType" xml:space="preserve">
+    <value>Приказ својстава није подржан за овај тип објекта.</value>
+  </data>
+  <data name="QualifyColumns" xml:space="preserve">
+    <value>Квалификуј колоне</value>
+  </data>
+  <data name="QueryName" xml:space="preserve">
+    <value>Име упита</value>
+  </data>
+  <data name="QueryNameRequired" xml:space="preserve">
+    <value>Име упита је обавезно!</value>
+  </data>
+  <data name="QueryResults" xml:space="preserve">
+    <value>Резултати упита</value>
+  </data>
+  <data name="RawString" xml:space="preserve">
+    <value>Чисти Connection String</value>
+  </data>
+  <data name="RawStringWarning" xml:space="preserve">
+    <value>Упозорење: Уређивање чистог стринга преписује визуелне поставке!</value>
+  </data>
+  <data name="Ready" xml:space="preserve">
+    <value>Спремно</value>
+  </data>
+  <data name="ReferencedTable" xml:space="preserve">
+    <value>Референцирана табела</value>
+  </data>
+  <data name="RegexPatches" xml:space="preserve">
+    <value>Прилагођени Regex Patch-еви</value>
+  </data>
+  <data name="RejoinFailedTryingAgainIn" xml:space="preserve">
+    <value>Спајање није успјело... покушавамо поново за</value>
+  </data>
+  <data name="RejoiningServer" xml:space="preserve">
+    <value>Поновно спајање на сервер...</value>
+  </data>
+  <data name="RelationshipPropertiesJoin" xml:space="preserve">
+    <value>Веза (JOIN)</value>
+  </data>
+  <data name="RemoveFromQuery" xml:space="preserve">
+    <value>Уклони из упита</value>
+  </data>
+  <data name="RemoveTable" xml:space="preserve">
+    <value>Уклони табелу</value>
+  </data>
+  <data name="ResetZoom" xml:space="preserve">
+    <value>Ресетуј зум</value>
+  </data>
+  <data name="RestoreDefaults" xml:space="preserve">
+    <value>Врати на почетно</value>
+  </data>
+  <data name="RestoreLayout" xml:space="preserve">
+    <value>Врати распоред</value>
+  </data>
+  <data name="Resume" xml:space="preserve">
+    <value>Настави</value>
+  </data>
+  <data name="Retry" xml:space="preserve">
+    <value>Покушај поново</value>
+  </data>
+  <data name="Returned" xml:space="preserve">
+    <value>Враћено</value>
+  </data>
+  <data name="ReviewDdlScript" xml:space="preserve">
+    <value>Прегледај генерисану DDL скрипту</value>
+  </data>
+  <data name="RoutineDetailsDatabase" xml:space="preserve">
+    <value>Детаљи рутине (ДБ)</value>
+  </data>
+  <data name="RoutineName" xml:space="preserve">
+    <value>Назив рутине</value>
+  </data>
+  <data name="RowsCount" xml:space="preserve">
+    <value>редова</value>
+  </data>
+  <data name="RowsUpdatedSuccess" xml:space="preserve">
+    <value>Успјешно ажурирано {0} редова.</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Спаси</value>
+  </data>
+  <data name="SaveChangesTooltip" xml:space="preserve">
+    <value>Сачувај промјене</value>
+  </data>
+  <data name="SavedQueries" xml:space="preserve">
+    <value>Сачувани упити</value>
+  </data>
+  <data name="SaveQuery" xml:space="preserve">
+    <value>Сачувај упит</value>
+  </data>
+  <data name="SaveSettings" xml:space="preserve">
+    <value>Спаси поставке</value>
+  </data>
+  <data name="Saving" xml:space="preserve">
+    <value>Спашавање...</value>
+  </data>
+  <data name="ScanNetworkTip" xml:space="preserve">
+    <value>Претражи локалну мрежу за SQL Сервере</value>
+  </data>
+  <data name="Schema" xml:space="preserve">
+    <value>Шема</value>
+  </data>
+  <data name="ScriptGenerationError" xml:space="preserve">
+    <value>Грешка при креирању скрипте: {0}</value>
+  </data>
+  <data name="Seconds" xml:space="preserve">
+    <value>секунди.</value>
+  </data>
+  <data name="SelectAllColumns" xml:space="preserve">
+    <value>Означи све колоне</value>
+  </data>
+  <data name="SelectATable" xml:space="preserve">
+    <value>-- Изаберите табелу --</value>
+  </data>
+  <data name="SelectColumnsFirstMsg" xml:space="preserve">
+    <value>Прво одаберите колоне на дијаграму или у табу 'Колоне'.</value>
+  </data>
+  <data name="SelectColumnsInMultipleLines" xml:space="preserve">
+    <value>SELECT колоне</value>
+  </data>
+  <data name="SelectDatabaseOptional" xml:space="preserve">
+    <value>Изаберите базу (опционо)</value>
+  </data>
+  <data name="SelectObjectForProperties" xml:space="preserve">
+    <value>Изаберите објекат за приказ својстава.</value>
+  </data>
+  <data name="SelectOrTypeServer" xml:space="preserve">
+    <value>Изаберите или упишите назив сервера...</value>
+  </data>
+  <data name="SelectServerFirst" xml:space="preserve">
+    <value>Прво унесите назив сервера.</value>
+  </data>
+  <data name="SelectTableToMapKeys" xml:space="preserve">
+    <value>Изаберите табелу за мапирање кључева.</value>
+  </data>
+  <data name="ServerDataSource" xml:space="preserve">
+    <value>Сервер / Извор података</value>
+  </data>
+  <data name="ServerExtracted" xml:space="preserve">
+    <value>Сервер</value>
+  </data>
+  <data name="SessionPaused" xml:space="preserve">
+    <value>Сервер је паузирао сесију.</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Поставке</value>
+  </data>
+  <data name="SettingsSavedSuccessfully" xml:space="preserve">
+    <value>Поставке успјешно спашене.</value>
+  </data>
+  <data name="SettingsTooltip" xml:space="preserve">
+    <value>Поставке</value>
+  </data>
+  <data name="ShortcutTakenBy" xml:space="preserve">
+    <value>Пречица је већ додјељена команди '{0}'</value>
+  </data>
+  <data name="ShowExplorer" xml:space="preserve">
+    <value>Прикажи прегледник објеката</value>
+  </data>
+  <data name="ShowInQueryResults" xml:space="preserve">
+    <value>Приказуј у резултатима упита</value>
+  </data>
+  <data name="Size" xml:space="preserve">
+    <value>Величина</value>
+  </data>
+  <data name="Sorting" xml:space="preserve">
+    <value>Сортирање</value>
+  </data>
+  <data name="SourceColumn" xml:space="preserve">
+    <value>Изворна колона</value>
+  </data>
+  <data name="SourceColumnLeft" xml:space="preserve">
+    <value>Изворна колона (Лијево)</value>
+  </data>
+  <data name="SourceTable" xml:space="preserve">
+    <value>Изворна табела</value>
+  </data>
+  <data name="Spaces" xml:space="preserve">
+    <value>Размаци</value>
+  </data>
+  <data name="SqlEditor" xml:space="preserve">
+    <value>SQL Едитор</value>
+  </data>
+  <data name="SqlFormatting" xml:space="preserve">
+    <value>SQL Форматирање</value>
+  </data>
+  <data name="SqlPreviewDapper" xml:space="preserve">
+    <value>SQL Преглед (Dapper параметри)</value>
+  </data>
+  <data name="SqlServer2022" xml:space="preserve">
+    <value>SQL Server 2022</value>
+  </data>
+  <data name="SqlSyntaxError" xml:space="preserve">
+    <value>SQL синтаксна грешка</value>
+  </data>
+  <data name="StoredProcedures" xml:space="preserve">
+    <value>Складиштене процедуре</value>
+  </data>
+  <data name="SubqueryColon" xml:space="preserve">
+    <value>Подупит:</value>
+  </data>
+  <data name="SubqueryDefinitionColon" xml:space="preserve">
+    <value>Дефиниција подупита:</value>
+  </data>
+  <data name="System" xml:space="preserve">
+    <value>Систем</value>
+  </data>
+  <data name="TabAggregations" xml:space="preserve">
+    <value>Агрегације</value>
+  </data>
+  <data name="TabColumns" xml:space="preserve">
+    <value>Колоне</value>
+  </data>
+  <data name="TabDiagram" xml:space="preserve">
+    <value>Дијаграм</value>
+  </data>
+  <data name="TabFilters" xml:space="preserve">
+    <value>Филтери</value>
+  </data>
+  <data name="Table" xml:space="preserve">
+    <value>Табела</value>
+  </data>
+  <data name="TableAlias" xml:space="preserve">
+    <value>Табела (Алиас)</value>
+  </data>
+  <data name="TableAliasDisplay" xml:space="preserve">
+    <value>Алиас табеле (Приказано име)</value>
+  </data>
+  <data name="TableColon" xml:space="preserve">
+    <value>Табела:</value>
+  </data>
+  <data name="TableColumn" xml:space="preserve">
+    <value>Табела / Колона</value>
+  </data>
+  <data name="TableDetailsDatabase" xml:space="preserve">
+    <value>Детаљи табеле (ДБ)</value>
+  </data>
+  <data name="TableName" xml:space="preserve">
+    <value>Назив табеле</value>
+  </data>
+  <data name="TablePropertiesDesign" xml:space="preserve">
+    <value>Својства табеле (Дизајн)</value>
+  </data>
+  <data name="Tables" xml:space="preserve">
+    <value>Табеле</value>
+  </data>
+  <data name="Tabs" xml:space="preserve">
+    <value>Табови</value>
+  </data>
+  <data name="TabSqlEditor" xml:space="preserve">
+    <value>SQL Уређивач</value>
+  </data>
+  <data name="TargetColumnRight" xml:space="preserve">
+    <value>Циљна колона (Десно)</value>
+  </data>
+  <data name="TargetTable" xml:space="preserve">
+    <value>Циљна табела</value>
+  </data>
+  <data name="Test" xml:space="preserve">
+    <value>Тестирај</value>
+  </data>
+  <data name="Testing" xml:space="preserve">
+    <value>Тестирање...</value>
+  </data>
+  <data name="ThemesAndAppearance" xml:space="preserve">
+    <value>Теме и изглед</value>
+  </data>
+  <data name="Time" xml:space="preserve">
+    <value>Вријеме</value>
+  </data>
+  <data name="TopLimit" xml:space="preserve">
+    <value>TOP:</value>
+  </data>
+  <data name="TrustServerCertificate" xml:space="preserve">
+    <value>Вјеруј сертификату сервера</value>
+  </data>
+  <data name="TSqlScript" xml:space="preserve">
+    <value>T-SQL Скрипта</value>
+  </data>
+  <data name="UniqueIndex" xml:space="preserve">
+    <value>Јединствени индекс</value>
+  </data>
+  <data name="Unknown" xml:space="preserve">
+    <value>Непознато</value>
+  </data>
+  <data name="UnknownError" xml:space="preserve">
+    <value>Дошло је до неочекиване грешке</value>
+  </data>
+  <data name="Unsaved" xml:space="preserve">
+    <value>Несачувано</value>
+  </data>
+  <data name="UnsavedChangesConfirm" xml:space="preserve">
+    <value>Имате несачуване промјене. Да ли сте сигурни да желите обрисати све и ресетовати радни простор?</value>
+  </data>
+  <data name="UnsavedChangesInGrid" xml:space="preserve">
+    <value>неспашених измјена у гриду.</value>
+  </data>
+  <data name="UsernameUserId" xml:space="preserve">
+    <value>Корисничко име (User ID)</value>
+  </data>
+  <data name="Value" xml:space="preserve">
+    <value>Вриједност</value>
+  </data>
+  <data name="ViewDatabase" xml:space="preserve">
+    <value>Поглед базе података</value>
+  </data>
+  <data name="ViewDetailsDatabase" xml:space="preserve">
+    <value>Детаљи погледа (ДБ)</value>
+  </data>
+  <data name="ViewName" xml:space="preserve">
+    <value>Назив погледа</value>
+  </data>
+  <data name="Views" xml:space="preserve">
+    <value>Погледи (Views)</value>
+  </data>
+  <data name="Visibility" xml:space="preserve">
+    <value>Видљивост</value>
+  </data>
+  <data name="VisualBuilder" xml:space="preserve">
+    <value>Визуелни дизајнер</value>
+  </data>
+  <data name="VisualDiagram" xml:space="preserve">
+    <value>Визуелни Дијаграм</value>
+  </data>
+  <data name="Warning" xml:space="preserve">
+    <value>Упозорење</value>
+  </data>
+  <data name="WhereConditionsInMultipleLines" xml:space="preserve">
+    <value>WHERE услови</value>
+  </data>
+  <data name="WhereFilters" xml:space="preserve">
+    <value>WHERE Филтери</value>
+  </data>
+  <data name="WindowsAuth" xml:space="preserve">
+    <value>Windows Аутентификација</value>
+  </data>
+  <data name="Workspace" xml:space="preserve">
+    <value>Радни простор</value>
+  </data>
+  <data name="WorkspaceLoadedSuccess" xml:space="preserve">
+    <value>Радни простор је успјешно учитан!</value>
+  </data>
+  <data name="WorkspaceSavedSuccess" xml:space="preserve">
+    <value>Радни простор је успјешно сачуван!</value>
+  </data>
+  <data name="YourShortcut" xml:space="preserve">
+    <value>Ваша пречица</value>
+  </data>
+  <data name="DeleteQueryConfirmMsg" xml:space="preserve">
+    <value>Да ли сте сигурни да желите обрисати упит '{0}'?</value>
+  </data>
+  <data name="QueryDeletedSuccess" xml:space="preserve">
+    <value>Упит успјешно обрисан.</value>
+  </data>
+  <data name="Columns" xml:space="preserve">
+    <value>Колоне</value>
+  </data>
+  <data name="SelectTop50" xml:space="preserve">
+    <value>SELECT TOP 50</value>
+  </data>
+  <data name="GenerateInsert" xml:space="preserve">
+    <value>Генериши INSERT</value>
+  </data>
+  <data name="GenerateUpdate" xml:space="preserve">
+    <value>Генериши UPDATE</value>
+  </data>
+  <data name="GenerateDelete" xml:space="preserve">
+    <value>Генериши DELETE</value>
+  </data>
+  <data name="DesignTable" xml:space="preserve">
+    <value>Дизајнирај табелу</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Освјежи</value>
+  </data>
+  <data name="Modify" xml:space="preserve">
+    <value>Измијени</value>
+  </data>
+  <data name="ToggleFullscreen" xml:space="preserve">
+    <value>Прикажи преко цијелог екрана</value>
+  </data>
+  <data name="EditTable" xml:space="preserve">
+    <value>Уреди табелу</value>
+  </data>
+  <data name="Help" xml:space="preserve">
+    <value>Помоћ</value>
+  </data>
+  <data name="UserManual" xml:space="preserve">
+    <value>Корисничко упутство</value>
+  </data>
+  <data name="ReportIssue" xml:space="preserve">
+    <value>Пријави проблем</value>
+  </data>
+  <data name="About" xml:space="preserve">
+    <value>О апликацији DbManager Pro</value>
+  </data>
+  <data name="CmdCat_Help" xml:space="preserve">
+    <value>Помоћ</value>
+  </data>
+  <data name="Cmd_OpenUserManual" xml:space="preserve">
+    <value>Отвори корисничко упутство</value>
+  </data>
+  <data name="Cmd_ReportIssue" xml:space="preserve">
+    <value>Пријави проблем</value>
+  </data>
+  <data name="Cmd_OpenAboutDialog" xml:space="preserve">
+    <value>О апликацији DbManager Pro</value>
+  </data>
+  <data name="AboutDescription" xml:space="preserve">
+    <value>Модерни Windows десктоп алат за управљање Microsoft SQL Server (MSSQL) базама података и двосмјерни визуелни уређивач упита.</value>
+  </data>
+  <data name="Version" xml:space="preserve">
+    <value>Верзија</value>
+  </data>
+  <data name="Runtime" xml:space="preserve">
+    <value>Извршно окружење</value>
+  </data>
+  <data name="Author" xml:space="preserve">
+    <value>Аутор</value>
+  </data>
+  <data name="License" xml:space="preserve">
+    <value>Лиценца</value>
+  </data>
+  <data name="AboutLicenseNotice" xml:space="preserve">
+    <value>Бесплатно за личну, образовну и некомерцијалну употребу. За комерцијално лиценцирање контактирајте аутора.</value>
+  </data>
+  <data name="RefreshWorkspace" xml:space="preserve">
+    <value>Освјежи радни простор</value>
+  </data>
+  <data name="Database" xml:space="preserve">
+    <value>База података</value>
+  </data>
+  <data name="NewObject" xml:space="preserve">
+    <value>Нови објекат</value>
+  </data>
+  <data name="NewView" xml:space="preserve">
+    <value>Нови поглед</value>
+  </data>
+  <data name="NewProcedure" xml:space="preserve">
+    <value>Нова процедура</value>
+  </data>
+  <data name="ExportToExcel" xml:space="preserve">
+    <value>Извези у Excel</value>
+  </data>
+  <data name="VisualQueryEditor" xml:space="preserve">
+    <value>Визуелни уређивач упита</value>
+  </data>
+  <data name="VqeToggleTooltip" xml:space="preserve">
+    <value>Укључи или искључи двосмјерни визуелни уређивач упита</value>
+  </data>
+  <data name="VqeEnabledStatus" xml:space="preserve">
+    <value>Визуелни уређивач упита је укључен.</value>
+  </data>
+  <data name="VqeDisabledStatus" xml:space="preserve">
+    <value>Визуелни уређивач упита је искључен (чисти SQL режим рада).</value>
+  </data>
+  <data name="VqeParseFailedReverted" xml:space="preserve">
+    <value>Тренутни SQL није могуће приказати визуелно. Остаје чисти SQL режим рада.</value>
+  </data>
+  <data name="Cmd_ToggleVqe" xml:space="preserve">
+    <value>Укључи/искључи визуелни уређивач упита</value>
+  </data>
+  <data name="SearchObjects" xml:space="preserve">
+    <value>Претражи објекте...</value>
+  </data>
+  <data name="NoMatchingObjects" xml:space="preserve">
+    <value>Нема пронађених објеката.</value>
+  </data>
+</root>

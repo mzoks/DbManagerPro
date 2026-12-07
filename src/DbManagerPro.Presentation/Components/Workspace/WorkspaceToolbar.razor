@@ -1,0 +1,304 @@
+﻿@namespace DbManagerPro.Presentation.Components.Workspace
+@using DbManagerPro.Application.Constants
+@using DbManagerPro.Domain.Enums
+
+<style>
+   /* Uklanjanje MudBlazor podvlačenja za input/select polja u alatnoj traci */
+   .toolbar-icons .mud-input-underline::before,
+   .toolbar-icons .mud-input-underline::after {
+      display: none !important;
+   }
+
+   .ide-toolbar-container {
+      background-color: var(--mud-palette-surface);
+      border-bottom: 1px solid var(--mud-palette-lines-default);
+      height: 58px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -ms-overflow-style: none; /* IE i Edge */
+      scrollbar-width: none; /* Firefox */
+   }
+
+      .ide-toolbar-container::-webkit-scrollbar {
+         display: none; /* Chrome, Safari i Opera */
+      }
+
+   .toolbar-group {
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--mud-palette-lines-default);
+      padding: 6px 12px;
+      height: 100%;
+   }
+
+      .toolbar-group:last-child {
+         border-right: none;
+      }
+
+   .toolbar-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: var(--mud-palette-text-secondary);
+      margin-bottom: auto;
+      letter-spacing: 0.5px;
+      line-height: 1;
+      white-space: nowrap;
+   }
+
+   .toolbar-icons {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      height: 32px;
+   }
+
+      .toolbar-icons .mud-input-control {
+         margin-top: 0 !important;
+      }
+</style>
+
+<div class="d-flex align-center px-2 mud-elevation-1 ide-toolbar-container">
+
+   <!-- 1. GRUPA: APLIKACIJA I TEMA -->
+   <div class="toolbar-group pl-1 pr-4" style="background-color: rgba(var(--mud-palette-primary-rgb), 0.03);">
+      <span class="toolbar-label">DbManager Pro</span>
+      <div class="toolbar-icons mt-1">
+         <MudIcon Icon="@Icons.Material.Filled.Storage" Color="Color.Primary" Size="Size.Small" Class="mr-2" />
+         <MudTooltip Text="@(GlobalDarkMode ? Loc["LightTheme"].Value : Loc["DarkTheme"].Value)">
+            <MudIconButton Icon="@(GlobalDarkMode ? Icons.Material.Filled.LightMode : Icons.Material.Filled.DarkMode)"
+                           Color="Color.Default" Size="Size.Small"
+                           OnClick="@(async () => { if (ToggleTheme != null) await ToggleTheme.Invoke(); })" />
+         </MudTooltip>
+      </div>
+   </div>
+
+   <!-- 2. GRUPA: KONEKCIJA -->
+   <div class="toolbar-group">
+      <span class="toolbar-label">@Loc["Connection"]</span>
+      <div class="toolbar-icons">
+         <MudSelect T="Guid" Value="SelectedConnectionId" ValueChanged="OnConnectionSelected"
+                    Variant="Variant.Text" Margin="Margin.Dense" Dense="true" Underline="false"
+                    Style="width: 150px; font-size: 0.85rem; background-color: rgba(var(--mud-palette-primary-rgb), 0.05); border-radius: 4px; padding-left: 8px;">
+            @foreach (var conn in Connections)
+            {
+               <MudSelectItem T="Guid" Value="@conn.Id">@conn.Name</MudSelectItem>
+            }
+         </MudSelect>
+
+         <MudTooltip Text="@GetTooltip(AppCommands.OpenConnectionsDialog, Loc["ManageConnections"].Value)">
+            <MudIconButton Icon="@Icons.Material.Filled.AddLink" Color="Color.Primary" Size="Size.Small" Class="ml-1" OnClick="@(() => CommandService.RequestCommand(AppCommands.OpenConnectionsDialog))" />
+         </MudTooltip>
+      </div>
+   </div>
+
+   <!-- 3. GRUPA: NAVIGACIJA I VQE PREKIDAČ -->
+   <div class="toolbar-group" style="background-color: rgba(var(--mud-palette-info-rgb), 0.03);">
+      <span class="toolbar-label">@Loc["Navigation"]</span>
+      <div class="toolbar-icons">
+         <MudTooltip Text="@Loc["SqlEditor"]">
+            <MudIconButton Icon="@Icons.Material.Filled.Code" Color="@(ActiveTabIndex == 0 ? Color.Primary : Color.Default)" Size="Size.Small" OnClick="@(() => OnTabChanged.InvokeAsync(0))" />
+         </MudTooltip>
+
+         <MudDivider Vertical="true" FlexItem="true" Class="mx-1" />
+
+         <MudTooltip Text="@GetTooltip(AppCommands.ToggleVqe, T("VisualQueryEditor", "Visual Query Editor"))">
+            <MudSwitch T="bool"
+                       Value="@IsVqeEnabled"
+                       ValueChanged="@(_ => CommandService.RequestCommand(AppCommands.ToggleVqe))"
+                       Color="Color.Primary"
+                       Size="Size.Small"
+                       Label="VQE"
+                       Class="ml-1"
+                       Style="margin: 0;" />
+         </MudTooltip>
+
+         @if (IsVqeEnabled)
+         {
+            <MudDivider Vertical="true" FlexItem="true" Class="mx-1" />
+
+            <MudTooltip Text="@Loc["DesignColumns"]"><MudIconButton Icon="@Icons.Material.Filled.ViewColumn" Color="@(ActiveTabIndex == 1 ? Color.Primary : Color.Default)" Size="Size.Small" OnClick="@(() => OnTabChanged.InvokeAsync(1))" /></MudTooltip>
+            <MudTooltip Text="@Loc["DesignAggregations"]"><MudIconButton Icon="@Icons.Material.Filled.Functions" Color="@(ActiveTabIndex == 2 ? Color.Primary : Color.Default)" Size="Size.Small" OnClick="@(() => OnTabChanged.InvokeAsync(2))" /></MudTooltip>
+            <MudTooltip Text="@Loc["DesignFilters"]"><MudIconButton Icon="@Icons.Material.Filled.FilterAlt" Color="@(ActiveTabIndex == 3 ? Color.Primary : Color.Default)" Size="Size.Small" OnClick="@(() => OnTabChanged.InvokeAsync(3))" /></MudTooltip>
+            <MudTooltip Text="@Loc["DesignDiagram"]"><MudIconButton Icon="@Icons.Material.Filled.Schema" Color="@(ActiveTabIndex == 4 ? Color.Primary : Color.Default)" Size="Size.Small" OnClick="@(() => OnTabChanged.InvokeAsync(4))" /></MudTooltip>
+         }
+      </div>
+   </div>
+
+   <!-- 4. GRUPA: KONTEKSTUALNI ALATI (Editor / Dijagram) -->
+   @if (ActiveTabIndex == 0)
+   {
+      <div class="toolbar-group">
+         <span class="toolbar-label">@Loc["EditorTools"]</span>
+         <div class="toolbar-icons">
+            <MudTooltip Text="@GetTooltip(AppCommands.FormatCode, Loc["FormatCode"].Value)">
+               <MudIconButton Icon="@Icons.Material.Filled.FormatPaint" Color="Color.Primary" Size="Size.Small" OnClick="@(() => CommandService.RequestCommand(AppCommands.FormatCode))" />
+            </MudTooltip>
+            <MudTooltip Text="@GetTooltip(AppCommands.QualifyColumns, Loc["QualifyColumns"].Value)">
+               <MudIconButton Icon="@Icons.Material.Filled.AutoFixHigh" Color="Color.Secondary" Size="Size.Small" OnClick="@(() => CommandService.RequestCommand(AppCommands.QualifyColumns))" />
+            </MudTooltip>
+         </div>
+      </div>
+   }
+   @if (ActiveTabIndex == 4 && IsVqeEnabled)
+   {
+      <div class="toolbar-group">
+         <span class="toolbar-label">@Loc["DiagramTools"]</span>
+         <div class="toolbar-icons">
+            <MudTooltip Text="@Loc["FullView"]"><MudIconButton Icon="@Icons.Material.Filled.ViewList" Color="@(ViewMode == TableViewMode.Full ? Color.Primary : Color.Default)" Size="Size.Small" OnClick="@(() => OnViewModeChanged.InvokeAsync(TableViewMode.Full))" /></MudTooltip>
+            <MudTooltip Text="@Loc["KeysOnly"]"><MudIconButton Icon="@Icons.Material.Filled.VpnKey" Color="@(ViewMode == TableViewMode.KeysOnly ? Color.Primary : Color.Default)" Size="Size.Small" OnClick="@(() => OnViewModeChanged.InvokeAsync(TableViewMode.KeysOnly))" /></MudTooltip>
+            <MudTooltip Text="@Loc["MinimalView"]"><MudIconButton Icon="@Icons.Material.Filled.Minimize" Color="@(ViewMode == TableViewMode.Minimal ? Color.Primary : Color.Default)" Size="Size.Small" OnClick="@(() => OnViewModeChanged.InvokeAsync(TableViewMode.Minimal))" /></MudTooltip>
+
+            <MudDivider Vertical="true" FlexItem="true" Class="mx-1" />
+
+            <MudIconButton Icon="@Icons.Material.Filled.ZoomOut" Size="Size.Small" OnClick="@(() => OnZoomOut.InvokeAsync())" />
+            <span style="font-size: 0.75rem; width: 35px; text-align: center; font-weight: bold;">@(Math.Round(CurrentZoomLevel * 100))%</span>
+            <MudIconButton Icon="@Icons.Material.Filled.ZoomIn" Size="Size.Small" OnClick="@(() => OnZoomIn.InvokeAsync())" />
+            <MudTooltip Text="@Loc["ResetZoom"]"><MudIconButton Icon="@Icons.Material.Filled.CenterFocusStrong" Size="Size.Small" OnClick="@(() => OnResetZoom.InvokeAsync())" /></MudTooltip>
+
+            <MudDivider Vertical="true" FlexItem="true" Class="mx-1" />
+
+            <MudTooltip Text="@Loc["AutoArrangeTables"]"><MudIconButton Icon="@Icons.Material.Filled.AutoAwesomeMosaic" Size="Size.Small" Color="Color.Secondary" OnClick="@(() => OnAutoArrange.InvokeAsync())" /></MudTooltip>
+         </div>
+      </div>
+   }
+
+   <!-- 5. GRUPA: RADNI PROSTOR I FAJLOVI -->
+   <div class="toolbar-group">
+      <span class="toolbar-label">@Loc["Workspace"]</span>
+      <div class="toolbar-icons">
+         <MudTooltip Text="@GetTooltip(AppCommands.NewQuery, Loc["NewQuery"].Value)">
+            <MudIconButton Icon="@Icons.Material.Filled.InsertDriveFile" Size="Size.Small" OnClick="@(() => CommandService.RequestCommand(AppCommands.NewQuery))" />
+         </MudTooltip>
+
+         <MudDivider Vertical="true" FlexItem="true" Class="mx-1" />
+
+         <MudTooltip Text="@Loc["SaveQuery"]">
+            <MudIconButton Icon="@Icons.Material.Filled.Save" Color="Color.Primary" Size="Size.Small" Disabled="string.IsNullOrWhiteSpace(SqlQuery)" OnClick="@(() => OnSaveQueryClicked.InvokeAsync())" />
+         </MudTooltip>
+         <MudTooltip Text="@Loc["SavedQueries"]">
+            <MudIconButton Icon="@Icons.Material.Filled.Bookmarks" Color="Color.Warning" Size="Size.Small" OnClick="@(() => OnManageQueriesClicked.InvokeAsync())" />
+         </MudTooltip>
+
+         <MudDivider Vertical="true" FlexItem="true" Class="mx-1" />
+
+         <MudTooltip Text="@GetTooltip(AppCommands.SaveScript, Loc["ExportSqlFile"].Value)">
+            <MudIconButton Icon="@Icons.Material.Filled.Code" Size="Size.Small" Disabled="string.IsNullOrWhiteSpace(SqlQuery)" OnClick="@(() => CommandService.RequestCommand(AppCommands.SaveScript))" />
+         </MudTooltip>
+         <MudTooltip Text="@GetTooltip(AppCommands.SaveVqe, Loc["ExportVqeFile"].Value)">
+            <MudIconButton Icon="@Icons.Material.Filled.DataObject" Color="Color.Info" Size="Size.Small" Disabled="!IsVqeEnabled" OnClick="@(() => CommandService.RequestCommand(AppCommands.SaveVqe))" />
+         </MudTooltip>
+
+         <MudDivider Vertical="true" FlexItem="true" Class="mx-1" />
+
+         <MudTooltip Text="@GetTooltip(AppCommands.RefreshWorkspace, T("RefreshWorkspace", "Refresh Workspace"))">
+            <MudIconButton Icon="@Icons.Material.Filled.Refresh" Color="Color.Info" Size="Size.Small" OnClick="@(() => CommandService.RequestCommand(AppCommands.RefreshWorkspace))" />
+         </MudTooltip>
+
+         <MudTooltip Text="@GetTooltip(AppCommands.ClearWorkspace, Loc["ClearWorkspace"].Value)">
+            <MudIconButton Icon="@Icons.Material.Filled.ClearAll" Color="Color.Error" Size="Size.Small" OnClick="@(() => CommandService.RequestCommand(AppCommands.ClearWorkspace))" />
+         </MudTooltip>
+      </div>
+   </div>
+
+   <!-- 6. GRUPA: BAZA PODATAKA (DDL Meni) -->
+   <div class="toolbar-group">
+      <span class="toolbar-label">@Loc["Database"]</span>
+      <div class="toolbar-icons">
+         <MudMenu Label="@Loc["NewObject"]" StartIcon="@Icons.Material.Filled.AddBox" Color="Color.Primary" Variant="Variant.Text" Dense="true" AnchorOrigin="Origin.BottomLeft">
+            <MudMenuItem Icon="@Icons.Material.Filled.TableChart" OnClick="@(() => CommandService.RequestCommand(AppCommands.OpenTableDesigner))">@T("NewTable", "New Table")</MudMenuItem>
+            <MudMenuItem Icon="@Icons.Material.Filled.Visibility" OnClick="@(() => CommandService.RequestCommand(AppCommands.OpenViewDesigner))">@T("NewView", "New View")</MudMenuItem>
+            <MudMenuItem Icon="@Icons.Material.Filled.Code" OnClick="@(() => CommandService.RequestCommand(AppCommands.OpenProcedureDesigner))">@T("NewProcedure", "New Procedure")</MudMenuItem>
+         </MudMenu>
+      </div>
+   </div>
+
+   <!-- 7. GRUPA: IZVRŠAVANJE -->
+   <div class="toolbar-group">
+      <span class="toolbar-label">@Loc["Execution"]</span>
+      <div class="toolbar-icons">
+         <MudTooltip Text="@GetTooltip(AppCommands.CheckSyntax, Loc["CheckSyntax"].Value)">
+            <MudIconButton Icon="@Icons.Material.Filled.Spellcheck" Color="Color.Default" Size="Size.Small" OnClick="@(() => CommandService.RequestCommand(AppCommands.CheckSyntax))" />
+         </MudTooltip>
+         <MudTooltip Text="@GetTooltip(AppCommands.ExecuteQuery, Loc["ExecuteQuery"].Value)">
+            <MudIconButton Icon="@Icons.Material.Filled.PlayArrow" Color="Color.Success" Size="Size.Medium" OnClick="@(() => CommandService.RequestCommand(AppCommands.ExecuteQuery))" />
+         </MudTooltip>
+      </div>
+   </div>
+
+   <!-- 8. GRUPA: EKSPORT -->
+   <div class="toolbar-group">
+      <span class="toolbar-label">@Loc["Export"]</span>
+      <div class="toolbar-icons">
+         <MudTooltip Text="@GetTooltip(AppCommands.ExportCsv, Loc["ExportToCsv"].Value)">
+            <MudIconButton Icon="@Icons.Material.Filled.GridOn" Size="Size.Small" Disabled="!EffectiveHasResults" OnClick="@(() => CommandService.RequestCommand(AppCommands.ExportCsv))" />
+         </MudTooltip>
+         <MudTooltip Text="@GetTooltip(AppCommands.ExportJson, Loc["ExportToJson"].Value)">
+            <MudIconButton Icon="@Icons.Material.Filled.DataObject" Size="Size.Small" Disabled="!EffectiveHasResults" OnClick="@(() => CommandService.RequestCommand(AppCommands.ExportJson))" />
+         </MudTooltip>
+         <MudTooltip Text="@GetTooltip(AppCommands.ExportExcel, T("ExportToExcel", "Export to Excel"))">
+            <MudIconButton Icon="@Icons.Material.Filled.TableView" Color="Color.Success" Size="Size.Small" Disabled="!EffectiveHasResults" OnClick="@(() => CommandService.RequestCommand(AppCommands.ExportExcel))" />
+         </MudTooltip>
+      </div>
+   </div>
+
+   <MudSpacer />
+
+   <!-- PRAĆENJE IZMJENA -->
+   @if (HasUnsavedChanges)
+   {
+      <div class="toolbar-group" style="background-color: rgba(var(--mud-palette-warning-rgb), 0.1); border-left: 1px solid var(--mud-palette-warning); border-right: 1px solid var(--mud-palette-warning); border-radius: 4px; margin-right: 8px;">
+         <span class="toolbar-label" style="color: var(--mud-palette-warning); font-weight: 700;">
+            <MudIcon Icon="@Icons.Material.Filled.EditNote" Size="Size.Small" Style="font-size: 0.8rem; margin-bottom: -2px;" /> @Loc["Unsaved"]
+         </span>
+         <div class="toolbar-icons justify-center">
+            <MudTooltip Text="@GetTooltip(AppCommands.DiscardChanges, Loc["DiscardChanges"].Value)">
+               <MudIconButton Icon="@Icons.Material.Filled.Close" Color="Color.Error" Size="Size.Small" OnClick="@(() => CommandService.RequestCommand(AppCommands.DiscardChanges))" />
+            </MudTooltip>
+            <MudTooltip Text="@GetTooltip(AppCommands.ApplyChanges, Loc["SaveChangesTooltip"].Value)">
+               <MudButton Variant="Variant.Text" Color="Color.Success" Size="Size.Small" StartIcon="@Icons.Material.Filled.Check" Style="font-size: 0.75rem; padding: 2px 6px;" OnClick="@(() => CommandService.RequestCommand(AppCommands.ApplyChanges))">@Loc["Save"]</MudButton>
+            </MudTooltip>
+         </div>
+      </div>
+   }
+
+   <!-- 9. GRUPA: JEZIK, POMOĆ I POSTAVKE -->
+   <div class="toolbar-group pr-4" style="border-right: none;">
+      <span class="toolbar-label" style="visibility: hidden;">@Loc["Settings"]</span>
+      <div class="toolbar-icons justify-end align-center" style="gap: 12px;">
+         <LanguageSelector />
+
+         <MudTooltip Text="@T("Help", "Help")">
+            <MudMenu Icon="@Icons.Material.Filled.HelpOutline"
+                     Color="Color.Default"
+                     Size="Size.Small"
+                     Dense="true"
+                     AnchorOrigin="Origin.BottomRight"
+                     TransformOrigin="Origin.TopRight"
+                     AriaLabel="@T("Help", "Help")">
+               <MudMenuItem Icon="@Icons.Material.Filled.MenuBook"
+                            OnClick="@(() => CommandService.RequestCommand(AppCommands.OpenUserManual))">
+                  @GetTooltip(AppCommands.OpenUserManual, T("UserManual", "User Manual"))
+               </MudMenuItem>
+               <MudMenuItem Icon="@Icons.Material.Filled.BugReport"
+                            OnClick="@(() => CommandService.RequestCommand(AppCommands.ReportIssue))">
+                  @T("ReportIssue", "Report an Issue")
+               </MudMenuItem>
+               <MudDivider />
+               <MudMenuItem Icon="@Icons.Material.Outlined.Info"
+                            OnClick="@(() => CommandService.RequestCommand(AppCommands.OpenAboutDialog))">
+                  @T("About", "About DbManager Pro")
+               </MudMenuItem>
+            </MudMenu>
+         </MudTooltip>
+
+         <MudTooltip Text="@GetTooltip(AppCommands.OpenSettings, Loc["SettingsTooltip"].Value)" Placement="Placement.Left">
+            <MudIconButton Icon="@Icons.Material.Filled.Settings"
+                           Color="Color.Default"
+                           Size="Size.Small"
+                           OnClick="HandleOpenSettingsAsync" />
+         </MudTooltip>
+      </div>
+   </div>
+
+</div>

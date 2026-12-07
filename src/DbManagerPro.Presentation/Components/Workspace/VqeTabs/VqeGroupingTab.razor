@@ -1,0 +1,143 @@
+﻿@namespace DbManagerPro.Presentation.Components.Workspace.VqeTabs
+
+@using DbManagerPro.Domain.Entities.QueryBuilder
+@using DbManagerPro.Domain.Enums
+@using DbManagerPro.Presentation.Resources
+@using Microsoft.Extensions.Localization
+@using MudBlazor
+
+@inject IStringLocalizer<AppResources> Loc
+
+<div class="d-flex flex-column" style="height: 100%; width: 100%; overflow: hidden;">
+
+   <!-- ========================================== -->
+   <!-- UNIVERSAL HEADER                           -->
+   <!-- ========================================== -->
+   <div class="panel-header d-flex flex-row align-center" style="height: 32px; min-height: 32px; box-sizing: border-box; overflow: hidden; white-space: nowrap; flex-shrink: 0; padding-right: 8px;">
+
+      <!-- Panel Title -->
+      <MudIcon Icon="@Icons.Material.Filled.Functions" Class="mr-2" Size="Size.Small" />
+      <span class="panel-header-title mr-4" style="font-weight: 600;">@Loc["AggregationsAndGrouping"]</span>
+
+      <MudSpacer />
+
+      <!-- Button for adding HAVING condition -->
+      <MudButton Variant="Variant.Text" Size="Size.Small" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="AddHavingConditionAsync" Style="padding: 0px 8px; min-width: auto; height: 24px; text-transform: none;">
+         @Loc["AddHavingCondition"]
+      </MudButton>
+   </div>
+
+   <!-- ========================================== -->
+   <!-- MAIN WORKSPACE (Split into two columns)    -->
+   <!-- ========================================== -->
+   <div class="d-flex flex-row px-2" style="flex: 1; overflow: hidden; gap: 8px;">
+
+      <!-- ========================================== -->
+      <!-- LEFT SIDE: GROUP BY / AGGREGATIONS         -->
+      <!-- ========================================== -->
+      <div class="d-flex flex-column pt-2" style="flex: 1; overflow: hidden;">
+         @if (!ActiveQuery.SelectColumns.Any(c => c.IsVisible))
+         {
+            <div class="d-flex justify-center align-center" style="flex: 1;">
+               <span class="mud-text-secondary" style="font-size: 0.85rem; font-style: italic;">
+                  @Loc["SelectColumnsFirstMsg"]
+               </span>
+            </div>
+         }
+         else
+         {
+            <div style="flex: 1; overflow: hidden; position: relative;">
+               <MudTable Items="@ActiveQuery.SelectColumns.Where(c => c.IsVisible)" Class="designer-table" Dense="true" Hover="true" Elevation="0" Outlined="true" FixedHeader="true" Height="100%">
+                  <HeaderContent>
+                     <MudTh>@Loc["TableColumn"]</MudTh>
+                     <MudTh>@Loc["Function"]</MudTh>
+                     <MudTh>Group By</MudTh>
+                  </HeaderContent>
+                  <RowTemplate Context="context">
+                     <MudTd DataLabel="@Loc["Column"].Value">
+                        <span style="color: var(--mud-palette-text-secondary); font-size: 0.75rem;">@context.TableName.</span>
+                        <span style="font-size: 0.75rem; font-weight: 500;">@context.ColumnName</span>
+                     </MudTd>
+                     <MudTd DataLabel="@Loc["Function"].Value">
+                        <MudSelect T="AggregateFunction" Value="context.Aggregate" ValueChanged="@(async (AggregateFunction val) => await OnAggregateChangedAsync(context, val))"
+                                   Variant="Variant.Text" Underline="false" Margin="Margin.Dense" Dense="true" Style="min-width: 100px;">
+                           @foreach (AggregateFunction func in Enum.GetValues(typeof(AggregateFunction)))
+                           {
+                              <MudSelectItem Value="@func">@func.ToString()</MudSelectItem>
+                           }
+                        </MudSelect>
+                     </MudTd>
+                     <MudTd DataLabel="Group By">
+                        <MudCheckBox T="bool" Value="context.IsGroupBy" ValueChanged="@(async (bool val) => await OnGroupByChangedAsync(context, val))"
+                                     Color="Color.Primary" Dense="true" Size="Size.Small" Disabled="@(context.Aggregate != AggregateFunction.None)" />
+                     </MudTd>
+                  </RowTemplate>
+               </MudTable>
+            </div>
+         }
+      </div>
+
+      <!-- ========================================== -->
+      <!-- RIGHT SIDE: HAVING CONDITIONS              -->
+      <!-- ========================================== -->
+      <div class="d-flex flex-column pt-2" style="flex: 1; border-left: 1px solid var(--mud-palette-lines-default); padding-left: 8px; overflow: hidden;">
+         @if (ActiveQuery.HavingConditions == null || !ActiveQuery.HavingConditions.Any())
+         {
+            <div class="d-flex justify-center align-center" style="flex: 1;">
+               <span class="mud-text-secondary text-center" style="font-size: 0.85rem; font-style: italic;">
+                  @((MarkupString)Loc["NoHavingDefinedClickAdd"].Value)
+               </span>
+            </div>
+         }
+         else
+         {
+            <div class="designer-table" style="flex: 1; overflow-y: auto;">
+               @foreach (var condition in ActiveQuery.HavingConditions)
+               {
+                  <MudPaper Elevation="0" Class="px-2 py-1 mb-1 d-flex align-center" Style="background-color: var(--mud-palette-surface); border: 1px solid var(--mud-palette-lines-default); border-radius: 4px;">
+
+                     @if (ActiveQuery.HavingConditions.IndexOf(condition) > 0)
+                     {
+                        <MudSelect T="string" Value="@condition.LogicOperator" ValueChanged="@(async (string val) => { condition.LogicOperator = val; await NotifyChangeAsync(); })"
+                                   Variant="Variant.Text" Underline="false" Margin="Margin.Dense" Dense="true" Style="width: 55px; margin-right: 8px;">
+                           <MudSelectItem Value="@("AND")">AND</MudSelectItem>
+                           <MudSelectItem Value="@("OR")">OR</MudSelectItem>
+                        </MudSelect>
+                     }
+                     else
+                     {
+                        <span class="mud-text-secondary" style="font-weight: 600; padding-left: 8px; padding-right: 8px; font-size: 0.75rem; width: 55px;">HAVING</span>
+                     }
+
+                     <MudSelect T="string" Value="@GetHavingColumnDisplayValue(condition)" ValueChanged="@(async (string val) => await UpdateHavingColumnAsync(condition, val))"
+                                Variant="Variant.Text" Underline="false" Margin="Margin.Dense" Dense="true" Style="flex: 1; margin-right: 8px;">
+                        @foreach (var col in ActiveQuery.SelectColumns.Where(c => c.IsVisible))
+                        {
+                           string displayVal = col.Aggregate != AggregateFunction.None ? $"{col.Aggregate}({col.ColumnName})" : col.ColumnName;
+                           <MudSelectItem Value="@($"{col.TableName}.{displayVal}")">
+                              <span style="color: var(--mud-palette-text-secondary); font-size: 0.75rem;">@col.TableName.</span><span style="font-size: 0.75rem; font-weight: 500;">@displayVal</span>
+                           </MudSelectItem>
+                        }
+                     </MudSelect>
+
+                     <MudSelect T="string" Value="@condition.ConditionOperator" ValueChanged="@(async (string val) => { condition.ConditionOperator = val; await NotifyChangeAsync(); })"
+                                Variant="Variant.Text" Underline="false" Margin="Margin.Dense" Dense="true" Style="width: 45px; margin-right: 8px;">
+                        <MudSelectItem Value="@("=")">=</MudSelectItem>
+                        <MudSelectItem Value="@(">")">&gt;</MudSelectItem>
+                        <MudSelectItem Value="@("<")">&lt;</MudSelectItem>
+                        <MudSelectItem Value="@(">=")">≥</MudSelectItem>
+                        <MudSelectItem Value="@("<=")">≤</MudSelectItem>
+                        <MudSelectItem Value="@("<>")">≠</MudSelectItem>
+                     </MudSelect>
+
+                     <MudTextField T="string" Value="@condition.Value" ValueChanged="@(async (string val) => { condition.Value = val; await NotifyChangeAsync(); })"
+                                   Variant="Variant.Text" Underline="false" Margin="Margin.Dense" Dense="true" Placeholder="@Loc["Value"].Value" Immediate="true" Style="width: 100px; font-size: 0.75rem;" />
+
+                     <MudIconButton Icon="@Icons.Material.Filled.Close" Color="Color.Default" Size="Size.Small" OnClick="() => RemoveHavingConditionAsync(condition)" Class="ml-2" Style="opacity: 0.5;" />
+                  </MudPaper>
+               }
+            </div>
+         }
+      </div>
+   </div>
+</div>

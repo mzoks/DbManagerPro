@@ -1,0 +1,75 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+		<RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+		<Version>1.0.0</Version>
+		<AssemblyVersion>1.0.0.0</AssemblyVersion>
+		<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+		<Nullable>enable</Nullable>
+		<UseWPF>true</UseWPF>
+		<AlwaysCompileMarkupFilesInSeparateDomain>true</AlwaysCompileMarkupFilesInSeparateDomain>
+	</PropertyGroup>	
+
+	<PropertyGroup Condition="'$(Configuration)' == 'Release' and '$(RuntimeIdentifier)' != ''">
+		<!-- Bundle all managed DLLs and remaining satellite assemblies into a single .exe -->
+		<PublishSingleFile>true</PublishSingleFile>
+
+		<!-- Bundle native libraries (WebView2Loader.dll, SqlClient.SNI.dll) for self-extraction -->
+		<IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+
+		<!-- Strip all .pdb and .xml documentation files from the publish output -->
+		<DebugType>none</DebugType>
+		<DebugSymbols>false</DebugSymbols>
+		<PublishDocumentationFile>false</PublishDocumentationFile>
+		<PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
+
+		<!-- Keep only the languages supported by the application -->
+		<SatelliteResourceLanguages>en;hr;sr-Latn;sr-Cyrl</SatelliteResourceLanguages>
+
+		<!-- Disable .br and .gz static asset compression (not needed for WPF BlazorWebView) -->
+		<CompressionEnabled>false</CompressionEnabled>
+
+		<EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.AspNetCore.Components.WebView.Wpf" Version="10.0.120" />
+		<PackageReference Include="MudBlazor" Version="9.11.0" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\DbManagerPro.Presentation\DbManagerPro.Presentation.csproj" />
+		<ProjectReference Include="..\DbManagerPro.Infrastructure\DbManagerPro.Infrastructure.csproj" />
+		<ProjectReference Include="..\DbManagerPro.Application\DbManagerPro.Application.csproj" />
+	</ItemGroup>
+
+	<!-- Remove unused Monaco Editor languages, workers, and source maps after Publish -->
+	<Target Name="CleanPublishedAssets" AfterTargets="Publish">
+		<ItemGroup>
+			<_AllPublishedMonaco Include="$(PublishDir)wwwroot\_content\BlazorMonaco\**\*" />
+
+			<_KeepPublishedMonaco Include="$(PublishDir)wwwroot\_content\BlazorMonaco\jsInterop.js" />
+			<_KeepPublishedMonaco Include="$(PublishDir)wwwroot\_content\BlazorMonaco\lib\monaco-editor\min\vs\loader.js" />
+			<_KeepPublishedMonaco Include="$(PublishDir)wwwroot\_content\BlazorMonaco\lib\monaco-editor\min\vs\editor.api-*.js" />
+			<_KeepPublishedMonaco Include="$(PublishDir)wwwroot\_content\BlazorMonaco\lib\monaco-editor\min\vs\_commonjsHelpers-*.js" />
+			<_KeepPublishedMonaco Include="$(PublishDir)wwwroot\_content\BlazorMonaco\lib\monaco-editor\min\vs\workers-*.js" />
+			<_KeepPublishedMonaco Include="$(PublishDir)wwwroot\_content\BlazorMonaco\lib\monaco-editor\min\vs\sql-*.js" />
+			<_KeepPublishedMonaco Include="$(PublishDir)wwwroot\_content\BlazorMonaco\lib\monaco-editor\min\vs\nls.messages-loader.js" />
+			<_KeepPublishedMonaco Include="$(PublishDir)wwwroot\_content\BlazorMonaco\lib\monaco-editor\min\vs\nls.messages.js.js" />
+			<_KeepPublishedMonaco Include="$(PublishDir)wwwroot\_content\BlazorMonaco\lib\monaco-editor\min\vs\assets\editor.worker-*.js" />
+			<_KeepPublishedMonaco Include="$(PublishDir)wwwroot\_content\BlazorMonaco\lib\monaco-editor\min\vs\basic-languages\monaco.contribution.js" />
+			<_KeepPublishedMonaco Include="$(PublishDir)wwwroot\_content\BlazorMonaco\lib\monaco-editor\min\vs\editor\editor.main.css" />
+			<_KeepPublishedMonaco Include="$(PublishDir)wwwroot\_content\BlazorMonaco\lib\monaco-editor\min\vs\editor\editor.main.js" />
+
+			<_FilesToDelete Include="@(_AllPublishedMonaco)" Exclude="@(_KeepPublishedMonaco)" />
+			<_FilesToDelete Include="$(PublishDir)wwwroot\**\*.map" />
+			<_FilesToDelete Include="$(PublishDir)wwwroot\**\*.br" />
+			<_FilesToDelete Include="$(PublishDir)wwwroot\**\*.gz" />
+			<_FilesToDelete Include="$(PublishDir)*.pdb" />			
+		</ItemGroup>
+
+		<Delete Files="@(_FilesToDelete)" />
+		<RemoveDir Directories="$(PublishDir)wwwroot\_content\BlazorMonaco\lib\monaco-editor\min\vs\language" />
+	</Target>
+</Project>
