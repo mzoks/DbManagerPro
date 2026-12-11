@@ -2,6 +2,9 @@
 
 **DbManagerPro** is a modern desktop IDE and database management tool for Microsoft SQL Server, built with **WPF**, **Blazor Hybrid (`BlazorWebView`)**, **MudBlazor**, **Monaco Editor**, and **Microsoft ScriptDom**. It combines a responsive T-SQL code editor, a bidirectional Visual Query Editor (VQE), schema design tools, and inline result grid editing within a modular Clean Architecture codebase.
 
+![DbManagerPro SQL Workspace — Object Explorer, Monaco T-SQL Editor, and Results Grid](docs/images/Slika1.Editor.png)
+*Main SQL Workspace featuring the Object Explorer, schema-aware Monaco T-SQL Editor, ribbon toolbar, and live query results grid.*
+
 ---
 
 ## Key Features
@@ -32,6 +35,27 @@
 
 ---
 
+## Screenshots
+
+### Visual Query Editor — Interactive Diagram
+Drag-and-drop table canvas (`VqeDiagram`) with automatic foreign-key join detection, column projection checkboxes, alias badges, and `GROUP` / `HAVING` indicators synchronized directly with the T-SQL editor.
+
+![Visual Query Editor — Visual Diagram](docs/images/Slika5.Djagram.png)
+
+### Aggregations, Grouping & HAVING Designer
+Configure `GROUP BY` columns, aggregate functions, and `HAVING` filter conditions visually while keeping the underlying SQL query and results grid in sync.
+
+![Visual Query Editor — Aggregations and Grouping](docs/images/Slika2.Columns.png)
+
+### Visual WHERE Filters & Table Properties Inspector
+
+| WHERE Clause Builder | Table Design Properties Panel |
+| :---: | :---: |
+| ![Visual Query Editor — WHERE Filters](docs/images/Slika3.Aggregations.png) | ![Visual Query Editor — Table Properties Inspector](docs/images/Slika4.Filters.png) |
+| Build and manage `WHERE` predicates with table/column selectors and comparison operators. | Inspect selected diagram tables, assign display aliases, or remove tables from the active query. |
+
+---
+
 ## Architecture
 
 The solution follows **Clean Architecture** principles across five decoupled projects:
@@ -40,6 +64,8 @@ The solution follows **Clean Architecture** principles across five decoupled pro
 DbManagerPro/
 ├── DbManagerPro.slnx                  # Solution file
 ├── Ocisti.bat                         # Utility script to clean bin/obj build artifacts
+├── docs/
+│   └── images/                        # README and documentation screenshots
 └── src/
     ├── DbManagerPro.Domain/           # Core entities, QueryBuilder AST nodes, enums, and domain exceptions
     ├── DbManagerPro.Application/      # Service interfaces, formatting models, command constants, and VQE orchestration
@@ -112,8 +138,8 @@ DbManagerPro stores user settings and connection profiles separately from the ap
 
 1. **Clone the repository:**
    ```bash
-   git clone [https://github.com/](https://github.com/)mzoks/Net.Wpf.DbManagerPro.git
-   cd DbManagerPro
+   git clone https://github.com/mzoks/Net.Wpf.DbManagerPro.git
+   cd Net.Wpf.DbManagerPro
    ```
 
 2. **Restore dependencies and build the solution:**
@@ -137,4 +163,4 @@ Run `Ocisti.bat` from the repository root to remove all `bin` and `obj` director
 This project is licensed under the **PolyForm Noncommercial License 1.0.0** — see the [LICENSE](LICENSE.md) file or [polyformproject.org](https://polyformproject.org/licenses/noncommercial/1.0.0/) for full details.
 
 * **Personal & Educational Use:** Free to inspect, build, modify, and use for noncommercial purposes.
-* **Commercial Use:** Use within a business, enterprise, or commercial environment requires a separate commercial license from the copyright holder (** Zoran Malinovic mzoks@msn.com **).
+* **Commercial Use:** Use within a business, enterprise, or commercial environment requires a separate commercial license from the copyright holder (**Zoran Malinovic** — `mzoks@msn.com`).
